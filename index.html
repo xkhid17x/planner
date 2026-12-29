@@ -86,6 +86,18 @@ form{display:grid;gap:.8rem;margin-top:1rem}
 label{display:grid;gap:.3rem;font-size:.84rem;font-weight:600;color:var(--mut)}
 label input,label textarea,label select{color:var(--ink);font-weight:400}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.field{display:grid;gap:.3rem}
+.field>span{font-size:.84rem;font-weight:600;color:var(--mut)}
+.picker{position:relative}
+.picker-btn{display:flex;align-items:center;justify-content:space-between;gap:.5rem;text-align:left;font-weight:500;color:var(--ink)}
+.picker-btn .chev{color:var(--mut);font-size:.8rem}
+.picker-panel{position:absolute;z-index:40;left:0;top:calc(100% + 6px);width:min(20rem,calc(100vw - 3.5rem));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.85rem;box-shadow:0 12px 32px #0003;display:grid;gap:.75rem}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{width:auto;min-height:36px;padding:.3rem .7rem;border-radius:99px;border:1px solid var(--line);background:var(--soft);font-size:.82rem;font-weight:600;color:var(--ink)}
+.presets button.on,.presets button:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+.picker-custom{display:grid;grid-template-columns:1fr auto 1fr 1fr;gap:.4rem;align-items:center}
+.picker-custom select{min-width:0;min-height:40px;padding:.4rem .45rem;font-size:.9rem}
+.picker-custom span{text-align:center;color:var(--mut);font-weight:700}
 .btns{display:flex;gap:.6rem;flex-wrap:wrap}
 .btns button{width:auto;flex:1}
 #settings .btns{margin-top:.75rem}
@@ -150,7 +162,17 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
      <label>Note<textarea id="note" maxlength="1000" placeholder="Details, people, verses, links…"></textarea></label>
      <div class="row2">
       <label>Date<input id="date" type="date" required></label>
-      <label>Remind me at (optional)<input id="time" type="time"></label>
+      <div class="field"><span>Remind me at (optional)</span>
+       <div class="picker" id="time-picker">
+        <button type="button" id="time-toggle" class="picker-btn" aria-expanded="false" aria-haspopup="dialog"><span id="time-label">No reminder</span><span class="chev">▾</span></button>
+        <div class="picker-panel" id="time-panel" hidden>
+         <div class="presets" id="time-presets"></div>
+         <div class="picker-custom"><select id="th" aria-label="Hour"></select><span>:</span><select id="tm" aria-label="Minute"></select><select id="tap" aria-label="AM or PM"><option>AM</option><option>PM</option></select></div>
+         <div class="btns"><button type="button" id="time-clear">No reminder</button><button type="button" id="time-done" class="p">Done</button></div>
+        </div>
+       </div>
+       <input id="time" type="hidden">
+      </div>
      </div>
      <label>Repeat<select id="rep"><option value="w">Every week</option><option value="o">One time</option></select></label>
      <div class="btns"><button class="p" id="save" type="submit">Add task</button><button type="button" id="cancel" hidden>Cancel</button></div>
@@ -206,6 +228,29 @@ function say(text,err){
 const ok=r=>{if(r.error)throw r.error;return r.data};
 const row=(n,name,desc,color)=>{const d=el("div","","item"),i=el("span",n,"ic"),t=el("div");i.style.background=color;t.append(el("b",name),el("br"),el("small",desc));d.append(i,t);return d};
 $("principles").append(...PR.map((p,i)=>row(i+1,p[0],p[1],COL[i])));
+
+// Friendly reminder time picker (keeps 24h "HH:MM" in #time for the database).
+const PRESETS=[["6:00 AM","06:00"],["8:00 AM","08:00"],["9:00 AM","09:00"],["12:00 PM","12:00"],["3:00 PM","15:00"],["6:00 PM","18:00"],["8:00 PM","20:00"]];
+const friendlyTime=t=>{
+ if(!t)return"No reminder";
+ const [h,m]=t.slice(0,5).split(":").map(Number);
+ return (h%12||12)+":"+String(m).padStart(2,"0")+" "+(h<12?"AM":"PM");
+};
+const closeTime=()=>{$("time-panel").hidden=true;$("time-toggle").setAttribute("aria-expanded","false")};
+function setTime(v){
+ v=v||"";$("time").value=v;$("time-label").textContent=friendlyTime(v);
+ if(v){const [h,m]=v.slice(0,5).split(":").map(Number);$("th").value=String(h%12||12);$("tm").value=String(m).padStart(2,"0");$("tap").value=h<12?"AM":"PM"}
+ for(const b of $("time-presets").children)b.classList.toggle("on",b.dataset.v===v);
+}
+for(let h=1;h<=12;h++)$("th").append(new Option(String(h),String(h)));
+for(let m=0;m<60;m++)$("tm").append(new Option(String(m).padStart(2,"0"),String(m).padStart(2,"0")));
+$("time-presets").append(...PRESETS.map(([label,v])=>{const b=el("button",label);b.type="button";b.dataset.v=v;b.onclick=()=>setTime(v);return b}));
+const applyCustom=()=>{let h=Number($("th").value)%12;if($("tap").value==="PM")h+=12;setTime(String(h).padStart(2,"0")+":"+$("tm").value)};
+$("th").onchange=$("tm").onchange=$("tap").onchange=applyCustom;
+$("time-toggle").onclick=()=>{const open=$("time-panel").hidden;$("time-panel").hidden=!open;$("time-toggle").setAttribute("aria-expanded",String(open))};
+$("time-done").onclick=closeTime;
+$("time-clear").onclick=()=>{setTime("");closeTime()};
+document.addEventListener("click",e=>{if(!$("time-panel").hidden&&!e.target.closest("#time-picker"))closeTime()});
 const tab=n=>{for(const k of ["home","plan"]){$(k).hidden=k!=n;$("t-"+k).className=k==n?"on":""}scrollTo(0,0)};
 $("t-home").onclick=()=>tab("home");$("t-plan").onclick=()=>tab("plan");
 
@@ -248,10 +293,10 @@ function render(){
  if(!editing)$("date").value=dateOf(C,day);
  dash(C);
 }
-function reset(){editing=null;$("add").reset();$("date").value=dateOf(C,day);$("save").textContent="Add task";$("cancel").hidden=true}
+function reset(){editing=null;$("add").reset();$("date").value=dateOf(C,day);$("save").textContent="Add task";$("cancel").hidden=true;setTime("");closeTime()}
 function edit(t){
  editing=t;$("task").value=t.title;$("note").value=t.note||"";$("date").value=t.once_week?t.due:dateOf(C,t.day);
- $("time").value=(t.remind_at||"").slice(0,5);$("rep").value=t.once_week?"o":"w";
+ setTime((t.remind_at||"").slice(0,5));$("rep").value=t.once_week?"o":"w";
  $("save").textContent="Save changes";$("cancel").hidden=false;$("task").focus();
 }
 function item(t,allowCarry=true){
