@@ -29,7 +29,7 @@ p{margin:.3rem 0}small{color:var(--mut);font-size:.83rem}
 [hidden]{display:none!important}
 
 #sidebar{display:contents}
-.brand,.side-note{display:none}
+.brand,.side-note,#sidebar #out{display:none}
 #tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;gap:.4rem;padding:.5rem .75rem calc(.5rem + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 20px #0000000d}
 #tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:.55rem;border:0;background:none;color:var(--mut);border-radius:12px;padding:.65rem .5rem;font:inherit;font-weight:600;min-height:48px;cursor:pointer}
 #tabs button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -118,6 +118,9 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
  #tabs{position:static;flex-direction:column;justify-content:flex-start;background:none;border:0;box-shadow:none;padding:0;gap:.3rem}
  #tabs button{justify-content:flex-start;padding:.8rem .95rem}
  .side-note{display:block;margin-top:auto;padding:1rem .6rem 0;border-top:1px solid var(--line);font-size:.8rem;line-height:1.5}
+ #sidebar #out{display:block;margin-top:.85rem;min-height:40px;padding:.5rem .9rem;text-align:left;font-size:.86rem;font-weight:600;background:var(--soft);border-color:var(--line);color:var(--mut)}
+ #sidebar #out:hover{background:var(--card);color:var(--ink)}
+ .mobile-only{display:none}
  main{margin-left:15.5rem;padding:2rem 2.25rem 3.5rem}
  .topbar{display:none}
  #plan{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}
@@ -134,6 +137,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
   <button id="t-plan" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg><span>Planner</span></button>
  </nav>
  <p class="side-note" id="side-note"></p>
+ <button id="out" type="button">Sign out</button>
 </aside>
 <main>
  <div class="topbar"><b>Weekly Ministry Planner</b><small>1 Corinthians 10:31</small></div>
@@ -181,7 +185,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
    </section>
    <div class="grid">
     <section id="review"></section>
-    <section id="settings"><h3>Notifications</h3><small>Get a phone reminder even when the app is closed.</small><div class="btns"><button id="notify" class="p" type="button">Turn on notifications</button><button id="out" type="button">Sign out</button></div></section>
+    <section id="settings"><h3>Notifications</h3><small>Get a phone reminder even when the app is closed.</small><div class="btns"><button id="notify" class="p" type="button">Turn on notifications</button><button id="out-m" class="mobile-only" type="button">Sign out</button></div></section>
    </div>
   </div>
  </div>
@@ -354,7 +358,7 @@ async function start(){
 }
 $("auth").onsubmit=async e=>{e.preventDefault();try{ok(await DB.auth.signInWithPassword({email:$("email").value,password:$("pw").value}));location.reload()}catch(err){say(err.message,true)}};
 $("up").onclick=async()=>{if(!$("auth").reportValidity())return;try{const d=ok(await DB.auth.signUp({email:$("email").value,password:$("pw").value}));d.session?location.reload():say("Check your email, then sign in.")}catch(err){say(err.message,true)}};
-$("out").onclick=async()=>{
+const signOut=async()=>{
  try{
   const reg=await navigator.serviceWorker?.getRegistration();
   const s=reg&&await reg.pushManager.getSubscription();
@@ -362,6 +366,7 @@ $("out").onclick=async()=>{
  }catch(e){}
  await DB.auth.signOut();location.reload();
 };
+$("out").onclick=signOut;$("out-m").onclick=signOut;
 $("cancel").onclick=reset;
 $("add").onsubmit=async e=>{
  e.preventDefault();if(saving)return;
