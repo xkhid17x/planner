@@ -95,7 +95,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
 
 @media(min-width:700px){
  #home{grid-template-columns:1fr 1fr}
- #home>:first-child,#home>:nth-child(3){grid-column:1/-1}
+ #home>:first-child{grid-column:1/-1}
 }
 @media(min-width:900px){
  #sidebar{display:flex;position:fixed;inset:0 auto 0 0;width:15.5rem;flex-direction:column;padding:1.75rem 1.1rem;background:var(--card);border-right:1px solid var(--line);z-index:30}
@@ -121,7 +121,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
   <button id="t-home" class="on" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></button>
   <button id="t-plan" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg><span>Planner</span></button>
  </nav>
- <p class="side-note"><b>Monday is Sabbath.</b><br>Protect it. “Be still, and know that I am God.” Psalm 46:10</p>
+ <p class="side-note" id="side-note"></p>
 </aside>
 <main>
  <div class="topbar"><b>Weekly Ministry Planner</b><small>1 Corinthians 10:31</small></div>
@@ -137,7 +137,6 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
   <div id="home">
    <section class="hero" id="todaycard"></section>
    <section><h2>Principles</h2><div class="grid" id="principles"></div></section>
-   <section><h2>Weekly ministry flow</h2><div class="grid" id="flow"></div></section>
    <section><h3>One important rule</h3><p>Monday is Sabbath. Protect it. Place anything not urgent on the proper day, so it does not take your Sabbath or study time.</p><small>“Be still, and know that I am God.” Psalm 46:10</small></section>
   </div>
   <div id="plan" hidden>
@@ -181,7 +180,14 @@ const D=[
  ["Saturday","Ministry & Prep",["Worship Team","Evangelism Zoning","Youth Ministry","Set-Up","Team Coordination","Sunday Preparation"]],
  ["Sunday","Church Services",["Church Services","Preaching / Teaching","Pastoral Ministry","Connect with People","Capture Follow-up Items"]]];
 const PR=[["Seek God first","Deepen your relationship with God daily."],["Prepare faithfully","Study, prepare and handle the Word with diligence."],["Love & shepherd people","Invest in people through discipleship and care."],["Be faithful in the tasks","Manage responsibilities well and finish what you start."],["Serve with joy","Serve the church and others with gladness and humility."]];
-const FLOW=[["Receive","Rest"],["Prepare","Word"],["Minister","Engage"],["Shepherd","Care"],["Organize","Admin"],["Mobilize","Prepare"],["Serve","Lead"]];
+const NOTE=[
+ ["Monday is Sabbath. Protect it.","“Be still, and know that I am God.” Psalm 46:10"],
+ ["Personal Study / Sermon Prep.","“Do your best to present yourself to God as one approved.” 2 Timothy 2:15"],
+ ["Ministry.","“As the Father has sent me, I am sending you.” John 20:21"],
+ ["Bible Study / Visitation.","“Shepherd the flock of God that is among you.” 1 Peter 5:2"],
+ ["Admin / Church Maintenance.","“Whatever you do, work at it with all your heart.” Colossians 3:23"],
+ ["Ministry & Prep.","“Let everything be done decently and in order.” 1 Corinthians 14:40"],
+ ["Church Services.","“I was glad when they said to me, ‘Let us go into the house of the Lord.’” Psalm 122:1"]];
 const COL=["#0f766e","#0369a1","#0e7490","#15803d","#4d7c0f","#a16207","#b45309"];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -200,7 +206,6 @@ function say(text,err){
 const ok=r=>{if(r.error)throw r.error;return r.data};
 const row=(n,name,desc,color)=>{const d=el("div","","item"),i=el("span",n,"ic"),t=el("div");i.style.background=color;t.append(el("b",name),el("br"),el("small",desc));d.append(i,t);return d};
 $("principles").append(...PR.map((p,i)=>row(i+1,p[0],p[1],COL[i])));
-$("flow").append(...FLOW.map((f,i)=>row(D[i][0].slice(0,2),f[0],f[1]+" · "+D[i][0],COL[i])));
 const tab=n=>{for(const k of ["home","plan"]){$(k).hidden=k!=n;$("t-"+k).className=k==n?"on":""}scrollTo(0,0)};
 $("t-home").onclick=()=>tab("home");$("t-plan").onclick=()=>tab("plan");
 
@@ -223,6 +228,7 @@ function dash(c){
  if(sub)kids.push(el("p",sub));
  kids.push(chips,el("p",done+" of "+mine.length+" tasks done"),p,b);
  $("todaycard").replaceChildren(...kids);
+ $("side-note").replaceChildren(el("b","Today · "+D[c.today][0]),el("br"),document.createTextNode(NOTE[c.today][0]),el("br"),el("small",NOTE[c.today][1]));
 }
 const R=D.map(d=>d[2]);
 function render(){
