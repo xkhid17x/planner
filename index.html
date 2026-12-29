@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Weekly Ministry Planner</title>
+<meta name="theme-color" content="#0f6b63">
+<meta name="description" content="Your weekly ministry rhythm, tasks, reminders and reflection.">
+<link rel="manifest" href="manifest.json">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#f3f6f5;--card:#fff;--soft:#e8f0ee;--ink:#15302c;--mut:#5d746f;--line:#dce7e4;
+ --teal:#0f6b63;--teal-d:#0a504a;--orange:#c4511f;--orange-h:#a74216;--shadow:0 2px 12px #0f3d3714;--r:18px
+}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#111b1a;--card:#1b2a28;--soft:#142220;--ink:#eef6f3;--mut:#9fb8b2;--line:#2d423e;
+ --teal:#2a9d8f;--teal-d:#1b6e65;--orange:#df6f3b;--orange-h:#c25a29;--shadow:0 2px 14px #0005}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0 0 .55rem;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+h1{font-size:1.4rem}h2{font-size:1.15rem}h3{font-size:1rem}
+p{margin:.3rem 0}small{color:var(--mut);font-size:.83rem}
+[hidden]{display:none!important}
+
+#sidebar{display:contents}
+.brand,.side-note{display:none}
+#tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;gap:.4rem;padding:.5rem .75rem calc(.5rem + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 20px #0000000d}
+#tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:.55rem;border:0;background:none;color:var(--mut);border-radius:12px;padding:.65rem .5rem;font:inherit;font-weight:600;min-height:48px;cursor:pointer}
+#tabs button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs button.on{background:var(--soft);color:var(--teal)}
+#tabs button:hover{background:var(--soft)}
+main{max-width:74rem;margin:auto;padding:.75rem 1rem calc(6.2rem + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.7rem .2rem 1rem}
+.topbar b{font-size:1.15rem;color:var(--teal)}
+.topbar small{font-size:.8rem}
+
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.35rem;min-width:0;box-shadow:var(--shadow)}
+#home,#plan,.grid{display:grid;gap:1.15rem;align-content:start}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--soft);padding:5px;border-radius:14px}
+#days button{border:0;background:none;color:var(--mut);border-radius:10px;padding:.65rem .1rem;font:inherit;font-weight:600;min-height:48px;cursor:pointer}
+#days button .dot{display:block;width:5px;height:5px;border-radius:50%;background:var(--orange);margin:3px auto 0}
+#days button.on{background:var(--card);color:var(--teal);box-shadow:0 1px 5px #00000014}
+.hero{background:linear-gradient(135deg,var(--teal),var(--teal-d));color:#fff;border:0}
+.hero h2,.hero h3{color:#fff}
+.hero small,.hero p{color:#dcefea}
+.hero .chips span{background:#ffffff24;color:#fff;border-color:#ffffff36}
+.hero progress{accent-color:var(--orange);height:9px}
+.hero button.p{margin-top:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:.65rem 0}
+.chips span{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:.25rem .75rem;font-size:.82rem;font-weight:500}
+.item{display:flex;gap:.8rem;align-items:flex-start}
+.ic{flex:none;width:34px;height:34px;border-radius:11px;color:#fff;display:grid;place-items:center;font-weight:700;font-size:.78rem}
+.item>div{min-width:0}
+ul{padding:0;margin:0;list-style:none}
+#list li,#next li{display:flex;gap:.75rem;align-items:flex-start;padding:.7rem .45rem;border-bottom:1px solid var(--line);border-radius:10px}
+#list li:last-child,#next li:last-child{border-bottom:0}
+#list li:hover,#next li:hover{background:var(--soft)}
+#list input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;margin-top:2px;accent-color:var(--teal);cursor:pointer}
+.task-body{flex:1;min-width:0;cursor:pointer;border-radius:6px}
+.task-title{font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
+.task-body .note{display:block;white-space:pre-line;overflow-wrap:anywhere;margin-top:.15rem}
+#list input:checked+.task-body .task-title{text-decoration:line-through;color:var(--mut)}
+.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:.35rem}
+.badge{font-size:.74rem;background:var(--soft);color:var(--mut);border-radius:99px;padding:.1rem .55rem;font-weight:600}
+.badge.carry{background:#fff0e6;color:#a74216}
+@media(prefers-color-scheme:dark){.badge.carry{background:#4a2d1e;color:#f7b995}}
+.del{flex:none;width:36px;min-height:36px;border:0;background:none;color:var(--mut);border-radius:10px;font-size:1rem;cursor:pointer}
+.del.armed{background:var(--orange);color:#fff}
+.empty{color:var(--mut);font-size:.9rem;padding:.6rem .45rem}
+
+input,textarea,button,select{font:inherit;width:100%;min-height:44px;border-radius:11px;border:1px solid var(--line);padding:.5rem .8rem;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button:hover{background:var(--soft)}
+button.p,button.p:hover{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+button.p:hover{background:var(--orange-h)}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+textarea{resize:vertical;min-height:78px}
+form{display:grid;gap:.8rem;margin-top:1rem}
+#auth{max-width:24rem;margin:2rem auto}
+label{display:grid;gap:.3rem;font-size:.84rem;font-weight:600;color:var(--mut)}
+label input,label textarea,label select{color:var(--ink);font-weight:400}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.btns{display:flex;gap:.6rem;flex-wrap:wrap}
+.btns button{width:auto;flex:1}
+#settings .btns{margin-top:.75rem}
+#toast{position:fixed;left:1rem;right:1rem;bottom:calc(5.2rem + env(safe-area-inset-bottom));z-index:60;background:var(--ink);color:var(--bg);padding:.8rem 1rem;border-radius:12px;box-shadow:0 8px 28px #0003;font-size:.9rem;font-weight:500;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:none}
+#toast.err{background:#a42b1a;color:#fff}
+
+@media(min-width:700px){
+ #home{grid-template-columns:1fr 1fr}
+ #home>:first-child,#home>:nth-child(3){grid-column:1/-1}
+}
+@media(min-width:900px){
+ #sidebar{display:flex;position:fixed;inset:0 auto 0 0;width:15.5rem;flex-direction:column;padding:1.75rem 1.1rem;background:var(--card);border-right:1px solid var(--line);z-index:30}
+ .brand{display:flex;align-items:center;gap:.75rem;padding:0 .4rem 1.75rem;border-bottom:1px solid var(--line);margin-bottom:1.25rem}
+ .brand .logo{width:40px;height:40px;flex:none;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--teal-d));color:#fff;display:grid;place-items:center;font-size:1.2rem}
+ .brand b{display:block;color:var(--teal);font-size:.98rem;line-height:1.2}
+ .brand small{font-size:.74rem}
+ #tabs{position:static;flex-direction:column;justify-content:flex-start;background:none;border:0;box-shadow:none;padding:0;gap:.3rem}
+ #tabs button{justify-content:flex-start;padding:.8rem .95rem}
+ .side-note{display:block;margin-top:auto;padding:1rem .6rem 0;border-top:1px solid var(--line);font-size:.8rem;line-height:1.5}
+ main{margin-left:15.5rem;padding:2rem 2.25rem 3.5rem}
+ .topbar{display:none}
+ #plan{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}
+ #days,#rhythm{grid-column:1/-1}
+ #toast{left:auto;right:1.5rem;bottom:1.5rem;max-width:23rem}
+}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+ <div class="brand"><span class="logo">✦</span><div><b>Weekly Ministry</b><small>Planner</small></div></div>
+ <nav id="tabs" aria-label="Main menu">
+  <button id="t-home" class="on" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></button>
+  <button id="t-plan" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg><span>Planner</span></button>
+ </nav>
+ <p class="side-note"><b>Monday is Sabbath.</b><br>Protect it. “Be still, and know that I am God.” Psalm 46:10</p>
+</aside>
+<main>
+ <div class="topbar"><b>Weekly Ministry Planner</b><small>1 Corinthians 10:31</small></div>
+ <form id="auth" hidden>
+  <h1>Welcome</h1>
+  <small>Sign in to your planner.</small>
+  <label>Email<input id="email" type="email" autocomplete="email" required></label>
+  <label>Password<input id="pw" type="password" autocomplete="current-password" minlength="8" required></label>
+  <button class="p" id="signin" type="submit">Sign in</button>
+  <button type="button" id="up">Create account</button>
+ </form>
+ <div id="app" hidden>
+  <div id="home">
+   <section class="hero" id="todaycard"></section>
+   <section><h2>Principles</h2><div class="grid" id="principles"></div></section>
+   <section><h2>Weekly ministry flow</h2><div class="grid" id="flow"></div></section>
+   <section><h3>One important rule</h3><p>Monday is Sabbath. Protect it. Place anything not urgent on the proper day, so it does not take your Sabbath or study time.</p><small>“Be still, and know that I am God.” Psalm 46:10</small></section>
+  </div>
+  <div id="plan" hidden>
+   <nav id="days" aria-label="Days of the week"></nav>
+   <section class="hero" id="rhythm"><h2 id="title"></h2><p id="focus"></p><div class="chips" id="agenda"></div></section>
+   <section>
+    <h3>Tasks</h3>
+    <ul id="list"></ul>
+    <form id="add">
+     <label>Task<input id="task" required maxlength="120" placeholder="What needs to be done?"></label>
+     <label>Note<textarea id="note" maxlength="1000" placeholder="Details, people, verses, links…"></textarea></label>
+     <div class="row2">
+      <label>Date<input id="date" type="date" required></label>
+      <label>Remind me at (optional)<input id="time" type="time"></label>
+     </div>
+     <label>Repeat<select id="rep"><option value="w">Every week</option><option value="o">One time</option></select></label>
+     <div class="btns"><button class="p" id="save" type="submit">Add task</button><button type="button" id="cancel" hidden>Cancel</button></div>
+    </form>
+    <h3 style="margin-top:1.25rem">Upcoming</h3><ul id="next"></ul>
+   </section>
+   <div class="grid">
+    <section id="review"></section>
+    <section id="settings"><h3>Notifications</h3><small>Get a phone reminder even when the app is closed.</small><div class="btns"><button id="notify" class="p" type="button">Turn on notifications</button><button id="out" type="button">Sign out</button></div></section>
+   </div>
+  </div>
+ </div>
+ <div id="toast" role="status" aria-live="polite"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const ready=()=>window.supabase&&CFG.url&&CFG.key&&!/^PASTE/.test(CFG.url)&&!/^PASTE/.test(CFG.key);
+const DB=ready()?supabase.createClient(CFG.url,CFG.key):null;
+const D=[
+ ["Monday","Sabbath: rest, family, renewal. No ministry work.",["Rest & Recover","Time with Family","Personal Devotion","Prayer & Worship"]],
+ ["Tuesday","Personal Study / Sermon Prep",["Personal Bible Study","Sermon Preparation","Teaching Preparation","Research / Reading","Sunday Sermon Finalized"]],
+ ["Wednesday","Ministry",["Campus Ministry","Wednesday Prayer","YAMO","Follow-ups","Prayer"]],
+ ["Thursday","Bible Study / Visitation",["Bible Study","Visitation","Follow-up with People","Prayer Requests","Discipleship"]],
+ ["Friday","Admin / Church Maintenance",["Church Admin Tasks","Planning & Reports","Coordination","Church Maintenance","Pending Tasks"]],
+ ["Saturday","Ministry & Prep",["Worship Team","Evangelism Zoning","Youth Ministry","Set-Up","Team Coordination","Sunday Preparation"]],
+ ["Sunday","Church Services",["Church Services","Preaching / Teaching","Pastoral Ministry","Connect with People","Capture Follow-up Items"]]];
+const PR=[["Seek God first","Deepen your relationship with God daily."],["Prepare faithfully","Study, prepare and handle the Word with diligence."],["Love & shepherd people","Invest in people through discipleship and care."],["Be faithful in the tasks","Manage responsibilities well and finish what you start."],["Serve with joy","Serve the church and others with gladness and humility."]];
+const FLOW=[["Receive","Rest"],["Prepare","Word"],["Minister","Engage"],["Shepherd","Care"],["Organize","Admin"],["Mobilize","Prepare"],["Serve","Lead"]];
+const COL=["#0f766e","#0369a1","#0e7490","#15803d","#4d7c0f","#a16207","#b45309"];
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function clock(){
+ const n=new Date(),today=(n.getDay()+6)%7;
+ const mon=new Date(n.getFullYear(),n.getMonth(),n.getDate()-today);
+ return{now:n,today,mon,week:iso(mon)};
+}
+const dateOf=(c,d)=>{const x=new Date(c.mon);x.setDate(c.mon.getDate()+d);return iso(x)};
+let tasks=[],day=null,editing=null,saving=false,C=clock(),reviewWeek=null;
+let toastTimer;
+function say(text,err){
+ const t=$("toast");t.textContent=text||"";t.className="show"+(err?" err":"");
+ clearTimeout(toastTimer);if(text)toastTimer=setTimeout(()=>t.classList.remove("show"),4000);
+}
+const ok=r=>{if(r.error)throw r.error;return r.data};
+const row=(n,name,desc,color)=>{const d=el("div","","item"),i=el("span",n,"ic"),t=el("div");i.style.background=color;t.append(el("b",name),el("br"),el("small",desc));d.append(i,t);return d};
+$("principles").append(...PR.map((p,i)=>row(i+1,p[0],p[1],COL[i])));
+$("flow").append(...FLOW.map((f,i)=>row(D[i][0].slice(0,2),f[0],f[1]+" · "+D[i][0],COL[i])));
+const tab=n=>{for(const k of ["home","plan"]){$(k).hidden=k!=n;$("t-"+k).className=k==n?"on":""}scrollTo(0,0)};
+$("t-home").onclick=()=>tab("home");$("t-plan").onclick=()=>tab("plan");
+
+const isDone=(t,c)=>t.once_week?!!t.done_week:t.done_week==c.week;
+const onDay=(t,c,d)=>t.once_week?t.due==dateOf(c,d):t.day==d&&(!t.due||t.due<=dateOf(c,d));
+const late=(t,c)=>t.once_week?t.due<dateOf(c,c.today):t.day<c.today&&onDay(t,c,t.day);
+// Unfinished tasks carry to today (not Monday, to protect the Sabbath). One-time tasks stay until ticked.
+const shown=(c,d)=>tasks.filter(t=>onDay(t,c,d)||(d===c.today&&c.today>0&&!isDone(t,c)&&late(t,c)));
+function carriedFrom(t,c){
+ if(onDay(t,c,day)||!(day===c.today&&c.today>0&&!isDone(t,c)&&late(t,c)))return null;
+ return t.once_week?t.due:D[t.day][0];
+}
+function dash(c){
+ const mine=shown(c,c.today),done=mine.filter(t=>isDone(t,c)).length;
+ const p=el("progress");p.max=mine.length||1;p.value=done;p.ariaLabel="Today's progress";
+ const chips=el("div","","chips");chips.append(...R[c.today].map(x=>el("span",x)));
+ const b=el("button","Open today’s tasks","p");b.type="button";b.onclick=()=>{day=c.today;render();tab("plan")};
+ const parts=D[c.today][1].split(":"),sub=parts.slice(1).join(":").trim();
+ const kids=[el("small","Today · "+D[c.today][0]),el("h2",parts[0].trim())];
+ if(sub)kids.push(el("p",sub));
+ kids.push(chips,el("p",done+" of "+mine.length+" tasks done"),p,b);
+ $("todaycard").replaceChildren(...kids);
+}
+const R=D.map(d=>d[2]);
+function render(){
+ C=clock();
+ if(day===null)day=C.today;
+ $("agenda").replaceChildren(...R[day].map(x=>el("span",x)));
+ $("title").textContent=D[day][0];$("focus").textContent=D[day][1];
+ $("days").replaceChildren(...D.map((d,i)=>{
+  const b=el("button");b.type="button";b.append(document.createTextNode(d[0].slice(0,3)));
+  if(i===C.today)b.append(el("span","","dot"));
+  if(i===day)b.className="on";b.setAttribute("aria-label",d[0]);
+  b.onclick=()=>{day=i;render()};return b}));
+ const list=shown(C,day);
+ $("list").replaceChildren(...(list.length?list.map(t=>item(t)):[el("li","No tasks for this day yet.","empty")]));
+ const upcoming=tasks.filter(t=>t.once_week&&!t.done_week&&t.due>dateOf(C,6)).sort((a,b)=>a.due.localeCompare(b.due));
+ $("next").replaceChildren(...(upcoming.length?upcoming.map(t=>item(t,false)):[el("li","No upcoming one-time tasks.","empty")]));
+ if(!editing)$("date").value=dateOf(C,day);
+ dash(C);
+}
+function reset(){editing=null;$("add").reset();$("date").value=dateOf(C,day);$("save").textContent="Add task";$("cancel").hidden=true}
+function edit(t){
+ editing=t;$("task").value=t.title;$("note").value=t.note||"";$("date").value=t.once_week?t.due:dateOf(C,t.day);
+ $("time").value=(t.remind_at||"").slice(0,5);$("rep").value=t.once_week?"o":"w";
+ $("save").textContent="Save changes";$("cancel").hidden=false;$("task").focus();
+}
+function item(t,allowCarry=true){
+ const li=el("li"),box=el("input"),body=el("div","","task-body"),x=el("button","✕","del");
+ box.type="checkbox";box.checked=isDone(t,C);box.ariaLabel="Done: "+t.title;
+ box.onchange=async()=>{
+  try{
+   ok(await DB.from("tasks").update({done_week:box.checked?(t.once_week?iso(new Date()):C.week):null}).eq("id",t.id));
+   await load();
+  }catch(e){say(e.message,true);box.checked=!box.checked}
+ };
+ body.append(el("div",t.title,"task-title"));
+ if(t.note)body.append(el("small",t.note,"note"));
+ const meta=el("div","","meta");
+ if(t.remind_at)meta.append(el("span","🔔 "+t.remind_at.slice(0,5),"badge"));
+ if(t.once_week)meta.append(el("span",t.due,"badge"));
+ const from=allowCarry?carriedFrom(t,C):null;
+ if(from)meta.append(el("span","Carried from "+from,"badge carry"));
+ if(meta.childNodes.length)body.append(meta);
+ body.tabIndex=0;body.title="Tap to edit";body.onclick=()=>edit(t);
+ body.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();edit(t)}};
+ x.ariaLabel="Delete "+t.title;let armed=false,timer=null;
+ x.onclick=async()=>{
+  if(!armed){armed=true;x.textContent="?";x.classList.add("armed");say("Tap ? again to delete.");timer=setTimeout(()=>{armed=false;x.textContent="✕";x.classList.remove("armed")},3000);return}
+  clearTimeout(timer);
+  try{ok(await DB.from("tasks").delete().eq("id",t.id));say("Deleted.");await load()}
+  catch(e){say(e.message,true)}
+ };
+ li.append(box,body,x);return li;
+}
+async function load(){tasks=ok(await DB.from("tasks").select().order("id"));render()}
+async function review(){
+ const c=clock();reviewWeek=c.week;
+ const r=ok(await DB.from("reflections").select().eq("week",c.week).maybeSingle())||{};
+ $("review").replaceChildren(el("h2","Weekly reflection"));
+ [["well","What went well this week?"],["improve","What can I improve next week?"],["trust","What am I trusting God for?"],["notes","Notes / reminders"]].forEach(([k,q])=>{
+  const l=el("label"),a=el("textarea");l.append(document.createTextNode(q),a);a.value=r[k]||"";
+  a.onchange=async()=>{try{ok(await DB.from("reflections").upsert({week:c.week,[k]:a.value},{onConflict:"user_id,week"}));say("Reflection saved.")}catch(e){say(e.message,true)}};
+  $("review").append(l);
+ });
+}
+async function start(){
+ if(!DB){$("auth").hidden=false;say("config.js needs your Supabase URL and publishable key.",true);return}
+ const {data:{session},error}=await DB.auth.getSession();
+ if(error){say(error.message,true);$("auth").hidden=false;return}
+ $("auth").hidden=!!session;$("app").hidden=!session;if(!session)return;
+ try{
+  await load();
+  if(!session.user.user_metadata?.seeded){
+   if(!tasks.length)ok(await DB.from("tasks").insert(D.flatMap((d,i)=>d[2].map(title=>({day:i,title})))));
+   ok(await DB.auth.updateUser({data:{seeded:true}}));await load();
+  }
+  await review();
+ }catch(e){say(e.message,true)}
+}
+$("auth").onsubmit=async e=>{e.preventDefault();try{ok(await DB.auth.signInWithPassword({email:$("email").value,password:$("pw").value}));location.reload()}catch(err){say(err.message,true)}};
+$("up").onclick=async()=>{if(!$("auth").reportValidity())return;try{const d=ok(await DB.auth.signUp({email:$("email").value,password:$("pw").value}));d.session?location.reload():say("Check your email, then sign in.")}catch(err){say(err.message,true)}};
+$("out").onclick=async()=>{
+ try{
+  const reg=await navigator.serviceWorker?.getRegistration();
+  const s=reg&&await reg.pushManager.getSubscription();
+  if(s){await DB.from("subs").delete().eq("endpoint",s.endpoint);await s.unsubscribe()}
+ }catch(e){}
+ await DB.auth.signOut();location.reload();
+};
+$("cancel").onclick=reset;
+$("add").onsubmit=async e=>{
+ e.preventDefault();if(saving)return;
+ saving=true;$("save").disabled=true;
+ try{
+  const c=clock(),v=$("date").value,d=new Date(v+"T00:00"),wd=(d.getDay()+6)%7;
+  const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-wd);
+  const once=$("rep").value=="o";
+  const rowData={day:wd,title:$("task").value.trim(),note:$("note").value.trim()||null,remind_at:$("time").value||null,once_week:once?iso(m):null,last_sent:null};
+  rowData.due=!once&&editing&&!editing.once_week&&v==dateOf(c,editing.day)?editing.due:v;
+  ok(await(editing?DB.from("tasks").update(rowData).eq("id",editing.id):DB.from("tasks").insert(rowData)));
+  reset();say("Saved.");await load();
+ }catch(err){say(err.message,true)}
+ finally{saving=false;$("save").disabled=false}
+};
+$("notify").onclick=async()=>{
+ try{
+  if(!("serviceWorker" in navigator)||!("PushManager" in window))return say("Notifications aren't supported in this browser.",true);
+  if(await Notification.requestPermission()!="granted")return say("Allow notifications in your phone settings.");
+  const reg=await navigator.serviceWorker.ready;
+  let s=await reg.pushManager.getSubscription();
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:CFG.vapid});
+  ok(await DB.from("subs").upsert({endpoint:s.endpoint,sub:s.toJSON()}));
+  say("Notifications are on.");
+ }catch(e){say(e.message,true)}
+};
+// Keep "today" and the week current if the app stays open overnight.
+let lastKey=C.week+"|"+C.today;
+function tick(){
+ const n=clock(),key=n.week+"|"+n.today;
+ if(key===lastKey)return;
+ const prevDay=Number(lastKey.split("|")[1]);
+ if(day===prevDay)day=n.today;
+ lastKey=key;render();
+ if(reviewWeek!==n.week)review();
+}
+setInterval(tick,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+start();
+</script>
+</body>
+</html>
