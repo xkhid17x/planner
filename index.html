@@ -57,6 +57,10 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 #quick-dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);padding:1.4rem;width:min(30rem,calc(100vw - 2rem));max-height:90vh;overflow:auto;box-shadow:0 20px 60px #0005}
 #quick-dialog::backdrop{background:#0a1f1cb0;backdrop-filter:blur(2px)}
 #quick-dialog .btns{margin-top:.9rem}
+#done-dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);padding:1.4rem;width:min(28rem,calc(100vw - 2rem));box-shadow:0 20px 60px #0005}
+#done-dialog::backdrop{background:#0a1f1cb0;backdrop-filter:blur(2px)}
+#done-dialog textarea{min-height:110px;margin-top:.9rem}
+#done-dialog .btns{margin-top:.9rem}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:.65rem 0}
 .chips span{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:.25rem .75rem;font-size:.82rem;font-weight:500}
 .item{display:flex;gap:.8rem;align-items:flex-start}
@@ -74,6 +78,9 @@ ul{padding:0;margin:0;list-style:none}
 .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:.35rem}
 .badge{font-size:.74rem;background:var(--soft);color:var(--mut);border-radius:99px;padding:.1rem .55rem;font-weight:600}
 .badge.carry{background:#fff0e6;color:#a74216}
+.done-note{display:block;margin-top:.3rem;padding:.3rem .6rem;border-radius:9px;background:var(--soft);color:var(--teal);font-weight:500;white-space:pre-line;overflow-wrap:anywhere;cursor:pointer}
+.done-note:hover{filter:brightness(.96)}
+@media(prefers-color-scheme:dark){.done-note{color:#8fd6c9}}
 @media(prefers-color-scheme:dark){.badge.carry{background:#4a2d1e;color:#f7b995}}
 .del{flex:none;width:36px;min-height:36px;border:0;background:none;color:var(--mut);border-radius:10px;font-size:1rem;cursor:pointer}
 .del.armed{background:var(--orange);color:#fff}
@@ -194,6 +201,12 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
    </div>
   </div>
  </div>
+ <dialog id="done-dialog" aria-label="How was it done?">
+  <h2>How was it done?</h2>
+  <small id="done-task-title"></small>
+  <textarea id="done-text" maxlength="1000" placeholder="Write what you did so you don’t forget…"></textarea>
+  <div class="btns"><button id="done-cancel" type="button">Cancel</button><button id="done-save" class="p" type="button">Save</button></div>
+ </dialog>
  <dialog id="quick-dialog" aria-label="Quick add task">
   <h2>Quick add task</h2>
   <small>Defaults to today. Pick any date if needed.</small>
@@ -325,17 +338,45 @@ function edit(t){
  setTime((t.remind_at||"").slice(0,5));$("rep").value=t.once_week?"o":"w";
  $("save").textContent="Save changes";$("cancel").hidden=false;$("task").focus();
 }
+let doneTarget=null,doneSaved=false;
+function openDone(t,box){
+ doneTarget={t,box,wasDone:isDone(t,C)};doneSaved=false;
+ $("done-task-title").textContent=t.title;
+ $("done-text").value=t.done_note||"";
+ $("done-dialog").showModal();
+ $("done-text").focus();
+}
+$("done-dialog").addEventListener("close",()=>{
+ if(!doneSaved&&doneTarget)doneTarget.box.checked=doneTarget.wasDone;
+ doneTarget=null;
+});
+$("done-cancel").onclick=()=>$("done-dialog").close();
+$("done-save").onclick=async()=>{
+ if(!doneTarget)return;
+ const {t}=doneTarget;
+ try{
+  ok(await DB.from("tasks").update({done_week:t.once_week?iso(new Date()):C.week,done_note:$("done-text").value.trim()||null}).eq("id",t.id));
+  doneSaved=true;$("done-dialog").close();say("Saved.");await load();
+ }catch(e){say(e.message,true)}
+};
 function item(t,allowCarry=true){
  const li=el("li"),box=el("input"),body=el("div","","task-body"),x=el("button","✕","del");
  box.type="checkbox";box.checked=isDone(t,C);box.ariaLabel="Done: "+t.title;
  box.onchange=async()=>{
+  if(box.checked)return openDone(t,box);
   try{
-   ok(await DB.from("tasks").update({done_week:box.checked?(t.once_week?iso(new Date()):C.week):null}).eq("id",t.id));
+   ok(await DB.from("tasks").update({done_week:null,done_note:null}).eq("id",t.id));
    await load();
-  }catch(e){say(e.message,true);box.checked=!box.checked}
+  }catch(e){say(e.message,true);box.checked=true}
  };
  body.append(el("div",t.title,"task-title"));
  if(t.note)body.append(el("small",t.note,"note"));
+ if(isDone(t,C)&&t.done_note){
+  const dn=el("small","✓ "+t.done_note,"done-note");
+  dn.title="Tap to edit your note";
+  dn.onclick=e=>{e.stopPropagation();openDone(t,box)};
+  body.append(dn);
+ }
  const meta=el("div","","meta");
  if(t.remind_at)meta.append(el("span","🔔 "+t.remind_at.slice(0,5),"badge"));
  if(t.once_week)meta.append(el("span",t.due,"badge"));
