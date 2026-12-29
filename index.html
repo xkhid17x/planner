@@ -234,7 +234,7 @@ function clock(){
  return{now:n,today,mon,week:iso(mon)};
 }
 const dateOf=(c,d)=>{const x=new Date(c.mon);x.setDate(c.mon.getDate()+d);return iso(x)};
-let tasks=[],day=null,editing=null,saving=false,C=clock(),reviewWeek=null;
+let tasks=[],day=null,editing=null,saving=false,C=clock(),reviewDay=null;
 let toastTimer;
 function say(text,err){
  const t=$("toast");t.textContent=text||"";t.className="show"+(err?" err":"");
@@ -309,6 +309,7 @@ function render(){
  $("next").replaceChildren(...(upcoming.length?upcoming.map(t=>item(t,false)):[el("li","No upcoming one-time tasks.","empty")]));
  if(!editing)$("date").value=dateOf(C,day);
  dash(C);
+ if(reviewDay!==dateOf(C,day))review();
 }
 function reset(){editing=null;$("add").reset();$("date").value=dateOf(C,day);$("save").textContent="Add task";$("cancel").hidden=true;setTime("");closeTime()}
 function openQuick(){
@@ -354,12 +355,14 @@ function item(t,allowCarry=true){
 }
 async function load(){tasks=ok(await DB.from("tasks").select().order("id"));render()}
 async function review(){
- const c=clock();reviewWeek=c.week;
- const r=ok(await DB.from("reflections").select().eq("week",c.week).maybeSingle())||{};
- $("review").replaceChildren(el("h2","Weekly reflection"));
- [["well","What went well this week?"],["improve","What can I improve next week?"],["trust","What am I trusting God for?"],["notes","Notes / reminders"]].forEach(([k,q])=>{
+ const c=clock(),key=dateOf(c,day??c.today);
+ reviewDay=key;
+ let r={};
+ try{r=ok(await DB.from("reflections").select().eq("day",key).maybeSingle())||{}}catch(e){say(e.message,true)}
+ $("review").replaceChildren(el("h2","Today's reflection"),el("small",D[day??c.today][0]+" · "+key));
+ [["well","What went well today?"],["improve","What needs to improve?"],["actions","Action steps?"],["notes","Notes / reminders"]].forEach(([k,q])=>{
   const l=el("label"),a=el("textarea");l.append(document.createTextNode(q),a);a.value=r[k]||"";
-  a.onchange=async()=>{try{ok(await DB.from("reflections").upsert({week:c.week,[k]:a.value},{onConflict:"user_id,week"}));say("Reflection saved.")}catch(e){say(e.message,true)}};
+  a.onchange=async()=>{try{ok(await DB.from("reflections").upsert({day:key,[k]:a.value},{onConflict:"user_id,day"}));say("Reflection saved.")}catch(e){say(e.message,true)}};
   $("review").append(l);
  });
 }
@@ -374,7 +377,6 @@ async function start(){
    if(!tasks.length)ok(await DB.from("tasks").insert(D.flatMap((d,i)=>d[2].map(title=>({day:i,title})))));
    ok(await DB.auth.updateUser({data:{seeded:true}}));await load();
   }
-  await review();
  }catch(e){say(e.message,true)}
 }
 $("auth").onsubmit=async e=>{e.preventDefault();try{ok(await DB.auth.signInWithPassword({email:$("email").value,password:$("pw").value}));location.reload()}catch(err){say(err.message,true)}};
@@ -423,7 +425,6 @@ function tick(){
  const prevDay=Number(lastKey.split("|")[1]);
  if(day===prevDay)day=n.today;
  lastKey=key;render();
- if(reviewWeek!==n.week)review();
 }
 setInterval(tick,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
