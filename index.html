@@ -52,6 +52,11 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .hero .chips span{background:#ffffff24;color:#fff;border-color:#ffffff36}
 .hero progress{accent-color:var(--orange);height:9px}
 .hero button.p{margin-top:.9rem}
+.hero .btns button:not(.p){background:#ffffff20;border-color:#ffffff45;color:#fff;font-weight:600;width:auto;flex:1}
+.hero .btns button:not(.p):hover{background:#ffffff35}
+#quick-dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);padding:1.4rem;width:min(30rem,calc(100vw - 2rem));max-height:90vh;overflow:auto;box-shadow:0 20px 60px #0005}
+#quick-dialog::backdrop{background:#0a1f1cb0;backdrop-filter:blur(2px)}
+#quick-dialog .btns{margin-top:.9rem}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:.65rem 0}
 .chips span{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:.25rem .75rem;font-size:.82rem;font-weight:500}
 .item{display:flex;gap:.8rem;align-items:flex-start}
@@ -161,7 +166,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
    <section>
     <h3>Tasks</h3>
     <ul id="list"></ul>
-    <form id="add">
+    <div id="add-slot"><form id="add">
      <label>Task<input id="task" required maxlength="120" placeholder="What needs to be done?"></label>
      <label>Note<textarea id="note" maxlength="1000" placeholder="Details, people, verses, links…"></textarea></label>
      <div class="row2">
@@ -180,7 +185,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
      </div>
      <label>Repeat<select id="rep"><option value="w">Every week</option><option value="o">One time</option></select></label>
      <div class="btns"><button class="p" id="save" type="submit">Add task</button><button type="button" id="cancel" hidden>Cancel</button></div>
-    </form>
+    </form></div>
     <h3 style="margin-top:1.25rem">Upcoming</h3><ul id="next"></ul>
    </section>
    <div class="grid">
@@ -189,6 +194,12 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
    </div>
   </div>
  </div>
+ <dialog id="quick-dialog" aria-label="Quick add task">
+  <h2>Quick add task</h2>
+  <small>Defaults to today. Pick any date if needed.</small>
+  <div id="quick-slot"></div>
+  <div class="btns"><button id="quick-close" type="button">Close</button></div>
+ </dialog>
  <div id="toast" role="status" aria-live="polite"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -271,11 +282,13 @@ function dash(c){
  const mine=shown(c,c.today),done=mine.filter(t=>isDone(t,c)).length;
  const p=el("progress");p.max=mine.length||1;p.value=done;p.ariaLabel="Today's progress";
  const chips=el("div","","chips");chips.append(...R[c.today].map(x=>el("span",x)));
- const b=el("button","Open today’s tasks","p");b.type="button";b.onclick=()=>{day=c.today;render();tab("plan")};
+ const q=el("button","+ Quick add task","p");q.type="button";q.onclick=openQuick;
+ const b=el("button","Open today’s tasks");b.type="button";b.onclick=()=>{day=c.today;render();tab("plan")};
+ const btns=el("div","","btns");btns.append(q,b);
  const parts=D[c.today][1].split(":"),sub=parts.slice(1).join(":").trim();
  const kids=[el("small","Today · "+D[c.today][0]),el("h2",parts[0].trim())];
  if(sub)kids.push(el("p",sub));
- kids.push(chips,el("p",done+" of "+mine.length+" tasks done"),p,b);
+ kids.push(chips,el("p",done+" of "+mine.length+" tasks done"),p,btns);
  $("todaycard").replaceChildren(...kids);
  $("side-note").replaceChildren(el("b","Today · "+D[c.today][0]),el("br"),document.createTextNode(NOTE[c.today][0]),el("br"),el("small",NOTE[c.today][1]));
 }
@@ -298,6 +311,14 @@ function render(){
  dash(C);
 }
 function reset(){editing=null;$("add").reset();$("date").value=dateOf(C,day);$("save").textContent="Add task";$("cancel").hidden=true;setTime("");closeTime()}
+function openQuick(){
+ reset();$("date").value=dateOf(C,C.today);
+ $("quick-slot").append($("add"));
+ if($("quick-dialog").showModal)$("quick-dialog").showModal();else{tab("plan");day=C.today;render()}
+ $("task").focus();
+}
+$("quick-dialog").addEventListener("close",()=>{$("add-slot").append($("add"));reset()});
+$("quick-close").onclick=()=>$("quick-dialog").close();
 function edit(t){
  editing=t;$("task").value=t.title;$("note").value=t.note||"";$("date").value=t.once_week?t.due:dateOf(C,t.day);
  setTime((t.remind_at||"").slice(0,5));$("rep").value=t.once_week?"o":"w";
@@ -379,6 +400,7 @@ $("add").onsubmit=async e=>{
   rowData.due=!once&&editing&&!editing.once_week&&v==dateOf(c,editing.day)?editing.due:v;
   ok(await(editing?DB.from("tasks").update(rowData).eq("id",editing.id):DB.from("tasks").insert(rowData)));
   reset();say("Saved.");await load();
+  if($("quick-dialog").open)$("quick-dialog").close();
  }catch(err){say(err.message,true)}
  finally{saving=false;$("save").disabled=false}
 };
