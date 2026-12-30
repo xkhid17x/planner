@@ -236,12 +236,54 @@
  }
  function verseBlock(item) {
   const bq = el("blockquote", "", "auto-verse");
-  bq.append(el("p", item.reference + " · NIV", "verse-label"));
+  bq.append(el("p", item.reference + " (NIV)", "verse-label"));
   const text = el("p", "", "verse-text");
-  text.textContent = item.content.trim();
+  text.textContent = (item.content || "").trim();
   bq.append(text);
-  if (item.copyright) bq.append(el("small", item.copyright, "verse-copy"));
   return bq;
+ }
+ function removeTypedRef(ed, ref) {
+  const want = ref.replace(/[\u2013\u2014]/g, "-").replace(/\s+/g, " ").trim();
+  if (!want) return;
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return;
+  const r = sel.getRangeAt(0);
+  if (!r.collapsed || !ed.contains(r.startContainer)) return;
+  let node = r.startContainer;
+  while (node && node.parentNode !== ed) node = node.parentNode;
+  const scope = (node && node.parentNode === ed) ? node : ed;
+  const texts = [];
+  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) texts.push(walker.currentNode);
+  let caretNode = r.startContainer, caretOff = r.startOffset;
+  if (caretNode.nodeType !== 3) {
+   const t = texts[texts.length - 1]; if (!t) return; caretNode = t; caretOff = t.nodeValue.length;
+  }
+  let idx = texts.indexOf(caretNode);
+  if (idx < 0) return;
+  let before = "";
+  for (let i = 0; i < idx; i++) before += texts[i].nodeValue;
+  before += caretNode.nodeValue.slice(0, caretOff);
+  const normBefore = before.replace(/[\u2013\u2014]/g, "-");
+  const low = normBefore.toLowerCase();
+  const wlow = want.toLowerCase();
+  const pos = low.lastIndexOf(wlow);
+  if (pos < 0) return;
+  const endPos = pos + want.length;
+  let cur = 0;
+  for (const t of texts) {
+   const v = t.nodeValue; const start = cur; const end = cur + v.length; cur = end;
+   const a = Math.max(pos, start); const b = Math.min(endPos, end);
+   if (b <= a) continue;
+   const la = a - start; const lb = b - start;
+   t.nodeValue = v.slice(0, la) + v.slice(lb);
+   if (t === caretNode) {
+    const removedBeforeCaret = Math.max(0, Math.min(caretOff, lb) - la);
+    caretOff = Math.max(la, caretOff - removedBeforeCaret);
+    try { r.setStart(t, Math.min(caretOff, t.nodeValue.length)); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); } catch (_) {}
+   }
+  }
+  if (scope !== ed && (scope.textContent || "").trim() === "" && !scope.querySelector("img,hr,br")) scope.innerHTML = "<br>";
  }
  async function autoVerse(onEnter) {
   if (verseBusy || !DB) return;
@@ -263,21 +305,32 @@
     if (!data || !data.content) throw new Error(data?.error || "No scripture text returned.");
     items.push(data);
     if (data.fumsToken) tokens.push(data.fumsToken);
-    if (data.copyright) $("n-copy").textContent = "Scripture: " + data.copyright;
+    // NIV copyright shown once in footer
    }
-   commit();
    const ed = $("n-editor");
    ed.focus();
-   // Insert after the current top-level block, leaving the typed reference above it.
+   commit(); // snapshot includes typed ref; undo will restore it
+   removeTypedRef(ed, ref);
+   // Insert after the current top-level block (typed reference removed).
    const sel = window.getSelection();
    let node = sel && sel.rangeCount ? sel.getRangeAt(0).startContainer : ed;
    while (node && node.parentNode !== ed) node = node.parentNode;
    const after = node && node.parentNode === ed ? node.nextSibling : null;
+   let lastInserted = null;
    for (const item of items) {
     const block = verseBlock(item);
     ed.insertBefore(block, after);
     const spacer = el("p"); spacer.append(el("br"));
     ed.insertBefore(spacer, after);
+    lastInserted = spacer;
+   }
+   if (lastInserted) {
+    const range = document.createRange();
+    range.setStart(lastInserted, 0);
+    range.collapse(true);
+    const s2 = window.getSelection();
+    s2.removeAllRanges();
+    s2.addRange(range);
    }
    if (window.fums && tokens.length) window.fums("trackView", tokens);
    st.textContent = "";
