@@ -33,7 +33,7 @@
   head.append(title, add);
   const find = el("input");
   find.type = "search"; find.id = "n-search";
-  find.placeholder = "Search title, preacher, passage or tagsÔÇª";
+  find.placeholder = "Search title, preacher, passage or tags…";
   const ul = el("ul", "", "n-cards"); ul.id = "n-cards";
   list.append(head, find, ul);
 
@@ -94,7 +94,7 @@
   const editor = el("div", "", "n-editor"); editor.id = "n-editor";
   editor.contentEditable = "true"; editor.setAttribute("role", "textbox"); editor.setAttribute("aria-multiline", "true");
   editor.setAttribute("aria-label", "Sermon notes");
-  editor.dataset.placeholder = "Write your sermon hereÔÇª Type a reference like John 3:16 or Rom 8:28-30, then press Space or Enter to insert the NIV text.";
+  editor.dataset.placeholder = "Write your sermon here… Type a reference like John 3:16 or Rom 8:28-30, then press Space or Enter to insert the NIV text.";
   const hint = el("small", "Tip: type a reference such as John 3:16, Rom 8:28-30 or 1 Cor 13 and press Space or Enter to insert the NIV text. Undo removes it.");
   const status = el("div", "", "n-status"); status.id = "n-status"; status.setAttribute("role", "status");
   const copy = el("small", "Scripture text is provided by API.Bible (NIV).", "n-copy"); copy.id = "n-copy";
@@ -110,7 +110,7 @@
  function setDirty(v) {
   dirty = !!v;
   const s = $("n-state");
-  if (s) s.textContent = dirty ? "ÔùÅ Unsaved changes" : "";
+  if (s) s.textContent = dirty ? "● Unsaved changes" : "";
  }
  function showView(which) {
   view = which;
@@ -226,7 +226,7 @@
   if (!user) return say("Please sign in first.", true);
   const ext = (file.name.split(".").pop() || "png").replace(/[^a-z0-9]/gi, "").toLowerCase() || "png";
   const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
-  $("n-status").textContent = "Uploading imageÔÇª";
+  $("n-status").textContent = "Uploading image…";
   const { error } = await DB.storage.from(BUCKET).upload(path, file, { contentType: file.type });
   if (error) {
    $("n-status").textContent = "";
@@ -329,7 +329,7 @@
    const refs = ref.replace(/[\u2013\u2014]/g, "-").split(";").map(x => x.trim()).filter(Boolean);
    const items = [], tokens = [];
    for (const r of refs) {
-    st.textContent = "Loading NIV text for " + r + "ÔÇª";
+    st.textContent = "Loading NIV text for " + r + "…";
     const { data, error } = await DB.functions.invoke("get-verse", { body: { reference: r } });
     if (error) {
      let msg = data?.error || "";
@@ -419,19 +419,19 @@
   ul.replaceChildren(...(rows.length ? rows.map(n => {
    const li = el("li", "", "n-card");
    const main = el("div", "", "n-card-main");
-   main.append(el("b", n.title || "Untitled sermon"), el("small", [n.preacher || "No preacher", n.note_date || ""].filter(Boolean).join(" ┬À ")));
+   main.append(el("b", n.title || "Untitled sermon"), el("small", [n.preacher || "No preacher", n.note_date || ""].filter(Boolean).join("  ·  ")));
    if (n.main_passage) main.append(el("small", n.main_passage));
    const s = snippet(n.body);
    if (s) main.append(el("small", s, "n-snip"));
    const actions = el("div", "", "n-actions");
    const op = el("button", "Open", "n-open"); op.type = "button"; op.onclick = () => open(n);
-   const del = el("button", "Ô£ò", "del"); del.type = "button"; del.ariaLabel = "Delete " + (n.title || "note");
+   const del = el("button", "✕", "del"); del.type = "button"; del.ariaLabel = "Delete " + (n.title || "note");
    del.onclick = async () => {
     if (deleteArmed !== n.id) {
      deleteArmed = n.id; del.textContent = "?"; del.classList.add("armed");
      say("Tap ? again to delete.");
      clearTimeout(deleteTimer);
-     deleteTimer = setTimeout(() => { deleteArmed = null; del.textContent = "Ô£ò"; del.classList.remove("armed"); }, 3000);
+     deleteTimer = setTimeout(() => { deleteArmed = null; del.textContent = "✕"; del.classList.remove("armed"); }, 3000);
      return;
     }
     deleteArmed = null; clearTimeout(deleteTimer); del.disabled = true;
