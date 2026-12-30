@@ -486,7 +486,7 @@ function item(t,allowCarry=true){
  body.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();edit(t)}};
  x.ariaLabel="Delete "+t.title;let armed=false,timer=null;
  x.onclick=async()=>{
-  if(!armed){armed=true;x.textContent="?";x.classList.add("armed");say("Tap ? again to delete.");timer=setTimeout(()=>{armed=false;x.textContent="✕";x.classList.remove("armed")},3000);return}
+  if(!armed){armed=true;x.textContent="✕";x.classList.add("armed");say("Tap ✕ again to delete.");timer=setTimeout(()=>{armed=false;x.textContent="✕";x.classList.remove("armed")},3000);return}
   clearTimeout(timer);
   try{ok(await DB.from("tasks").delete().eq("id",t.id));say("Deleted.");await load()}
   catch(e){say(e.message,true)}
