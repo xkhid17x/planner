@@ -183,19 +183,28 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
 .n-more{border:1px solid var(--line);border-radius:12px;padding:.6rem .85rem;background:var(--soft)}
 .n-more summary{cursor:pointer;font-size:.86rem;font-weight:700;color:var(--teal)}
 .n-more[open] summary{margin-bottom:.75rem}
-.n-tools{display:flex;flex-wrap:wrap;gap:4px;padding:.45rem;border:1px solid var(--line);border-radius:12px 12px 0 0;background:var(--soft)}
+.n-tools{display:flex;flex-wrap:wrap;gap:4px;padding:.45rem;border:1px solid var(--line);border-radius:12px 12px 0 0;background:var(--soft);align-items:center}
 .n-tools button{width:auto;min-width:34px;min-height:34px;padding:.2rem .5rem;font-size:.82rem;font-weight:700;border-radius:8px;background:var(--card);color:var(--ink)}
 .n-tools button:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.n-hl-wrap{position:relative;display:inline-flex}
+.n-hl-pal{position:absolute;top:calc(100% + 6px);left:0;display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:30}
+.n-hl-pal[hidden]{display:none!important}
+.n-swatch{width:26px!important;min-width:26px!important;height:26px;min-height:26px;padding:0!important;border-radius:6px;border:1px solid rgba(0,0,0,.15)!important}
+.n-swatch:hover{transform:scale(1.08)}
+.n-swatch-none{background:var(--card)!important;color:var(--ink)!important;font-size:.72rem}
 .n-editor{min-height:20rem;padding:1rem;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:var(--card);color:var(--ink);line-height:1.7;overflow-wrap:anywhere}
 .n-editor:empty::before{content:attr(data-placeholder);color:var(--mut);pointer-events:none}
 .n-editor h1{font-size:1.7rem}.n-editor h2{font-size:1.4rem}.n-editor h3{font-size:1.15rem}
+.n-editor ul,.n-editor ol{margin:.6rem 0 .6rem 1.4rem;padding:0}
+.n-editor ul{list-style:disc}.n-editor ol{list-style:decimal}
+.n-editor li{margin:.25rem 0}
 .n-editor blockquote{border-left:3px solid var(--teal);margin:.8rem 0;padding:.5rem .9rem;background:var(--soft);border-radius:0 10px 10px 0}
 .n-editor img{max-width:100%;height:auto;border-radius:10px}
 .n-editor hr{border:0;border-top:2px solid var(--line);margin:1rem 0}
+.n-editor [style*="background-color"]{color:#16302d}
 .auto-verse{border-left:3px solid var(--orange)!important;background:var(--soft);margin:.7rem 0!important;padding:.7rem 1rem!important}
 .auto-verse .verse-label{font-weight:700;color:var(--teal);font-size:.85rem;margin:0 0 .3rem}
 .auto-verse .verse-text{white-space:pre-line;margin:0}
-.auto-verse .verse-copy{display:block;margin-top:.45rem;font-size:.72rem;color:var(--mut)}
 .n-status{min-height:1.2rem;color:var(--orange);font-size:.84rem;font-weight:600}
 .n-status:empty{display:none}
 .n-copy{display:block;font-size:.74rem;line-height:1.45}
@@ -360,8 +369,11 @@ const PLABEL={urgent:"Urgent",high:"High",medium:"Medium",low:"Low"};
 function setPri(v){v=PRIOS.includes(v)?v:"medium";$("pri").value=v;for(const b of $("prios").children)b.classList.toggle("on",b.dataset.p===v)}
 $("prios").onclick=e=>{const b=e.target.closest("button[data-p]");if(b)setPri(b.dataset.p)};
 setPri("medium");
-const tab=n=>{
- if(n!=="notes"&&!$("notes").hidden&&window.Notes&&!window.Notes.canLeave())return;
+const tab=async n=>{
+ if(n!=="notes"&&!$("notes").hidden&&window.Notes){
+  if(window.Notes.isDirty && window.Notes.isDirty()){ await window.Notes.flushSave?.(); }
+  if(!window.Notes.canLeave())return;
+ }
  for(const k of ["home","plan","notes"]){$(k).hidden=k!=n;$("t-"+k).className=k==n?"on":""}
  if(n==="notes"&&window.Notes)window.Notes.openList();
  scrollTo(0,0);
@@ -510,6 +522,7 @@ async function start(){
 $("auth").onsubmit=async e=>{e.preventDefault();try{ok(await DB.auth.signInWithPassword({email:$("email").value,password:$("pw").value}));location.reload()}catch(err){say(err.message,true)}};
 $("up").onclick=async()=>{if(!$("auth").reportValidity())return;try{const d=ok(await DB.auth.signUp({email:$("email").value,password:$("pw").value}));d.session?location.reload():say("Check your email, then sign in.")}catch(err){say(err.message,true)}};
 const signOut=async()=>{
+ if(window.Notes?.isDirty?.()){ await window.Notes.flushSave?.(); }
  if(!window.Notes?.canLeave())return;
  window.Notes?.reset();
  try{

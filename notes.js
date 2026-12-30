@@ -68,17 +68,30 @@
    ["P", "formatBlock", "<P>", "Paragraph"], ["H1", "formatBlock", "<H1>", "Heading 1"],
    ["H2", "formatBlock", "<H2>", "Heading 2"], ["H3", "formatBlock", "<H3>", "Heading 3"],
    ["B", "bold", null, "Bold"], ["I", "italic", null, "Italic"], ["U", "underline", null, "Underline"],
-   ["S", "strikeThrough", null, "Strikethrough"], ["🖍", "hiliteColor", "#ffe58f", "Highlight"],
-   ["• List", "insertUnorderedList", null, "Bullet list"], ["1. List", "insertOrderedList", null, "Numbered list"],
+   ["S", "strikeThrough", null, "Strikethrough"],
+   ["•", "insertUnorderedList", null, "Bullet list"], ["1.", "insertOrderedList", null, "Numbered list"],
    ["⬅", "justifyLeft", null, "Align left"], ["⬌", "justifyCenter", null, "Align center"], ["➡", "justifyRight", null, "Align right"],
    ["❝", "formatBlock", "<BLOCKQUOTE>", "Quote"], ["─", "divider", null, "Divider"],
    ["🖼", "image", null, "Insert image"], ["↶", "undo", null, "Undo"], ["↷", "redo", null, "Redo"]
   ];
   for (const [label, cmd, val, tip] of CMDS) {
-   const b = el("button", label); b.type = "button"; b.title = tip;
+   const b = el("button", label); b.type = "button"; b.title = tip; b.setAttribute("aria-label", tip);
    b.dataset.cmd = cmd; b.dataset.val = val || "";
    tools.append(b);
   }
+  const hlWrap = el("span", "", "n-hl-wrap");
+  const hlBtn = el("button", "🖍"); hlBtn.type = "button"; hlBtn.title = "Highlight"; hlBtn.setAttribute("aria-label","Highlight"); hlBtn.id = "n-hl-btn";
+  const hlPal = el("span", "", "n-hl-pal"); hlPal.id = "n-hl-pal"; hlPal.hidden = true;
+  const COLORS = ["#fff176","#a5f3a1","#7ee7f2","#ffb3c7","#ffcc80","#cdb4ff"];
+  for (const c of COLORS) {
+   const sw = el("button", ""); sw.type = "button"; sw.className = "n-swatch"; sw.style.background = c;
+   sw.dataset.color = c; sw.title = "Highlight " + c; sw.setAttribute("aria-label", "Highlight color");
+   hlPal.append(sw);
+  }
+  const none = el("button", "✕"); none.type = "button"; none.className = "n-swatch n-swatch-none"; none.dataset.color = "none"; none.title = "Remove highlight"; none.setAttribute("aria-label","Remove highlight");
+  hlPal.append(none);
+  hlWrap.append(hlBtn, hlPal);
+  tools.insertBefore(hlWrap, tools.children[8] || null);
   const editor = el("div", "", "n-editor"); editor.id = "n-editor";
   editor.contentEditable = "true"; editor.setAttribute("role", "textbox"); editor.setAttribute("aria-multiline", "true");
   editor.setAttribute("aria-label", "Sermon notes");
@@ -205,7 +218,7 @@
   const obj = URL.createObjectURL(file);
   document.execCommand("insertHTML", false, `<img data-path="${escape(path)}" src="${obj}" alt="Sermon image">`);
   $("n-status").textContent = "";
-  setDirty(true);
+  scheduleSave();
  }
 
  // Reference detection: Space needs chapter:verse; Enter also allows chapter-only.
@@ -460,9 +473,11 @@
   renderList();
  }
  function reset() {
+  clearTimeout(saveTimer);
   current = null;
   fill(null);
-  setDirty(false);
+  dirty = false;
+  const st=$("n-state"); if(st) st.textContent="";
   showView("list");
  }
 
@@ -515,5 +530,5 @@
   load();
  }
 
- window.Notes = { init, canLeave, reset, load, openList: load, back };
+ window.Notes = { init, canLeave, reset, load, openList: load, back, isDirty: () => dirty, flushSave: async () => { clearTimeout(saveTimer); if (dirty) await save(true); } };
 })();
