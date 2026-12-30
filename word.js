@@ -1,34 +1,68 @@
 // WORD - daily devotional (Word of the Day, Observation, Reflection, Drop a Prayer).
-// Auto-verse uses the same shared verse.js + get-verse Edge Function as Preaching Notes.
+// List + editor layout matches Preaching Notes; auto-verse is shared in verse.js.
 (function () {
-  let entries = [], current = null, dateKey = "", verse = null;
+  let entries = [], current = null, dateKey = "", verse = null, view = "list", search = "";
   let dirty = false, saveTimer = null, fetchTimer = null, saving = false, queuedAuto = false, fetchSeq = 0;
+  let deleteArmed = null, deleteTimer = null;
 
   const todayISO = () => iso(new Date());
-  const shiftDate = (d, days) => {
-    const x = new Date(d + "T00:00");
-    x.setDate(x.getDate() + days);
-    return iso(x);
-  };
+  const ok = r => { if (r.error) throw r.error; return r.data; };
+
+  // Touch uses native pan-y scrolling; mouse can drag-scroll long text without selecting it.
+  function enableDragScroll(node, editable) {
+    if (!node || node.dataset.dragReady) return;
+    node.dataset.dragReady = "1";
+    let active = false, startY = 0, startScroll = 0, moved = false, onMove = null, onUp = null;
+    node.addEventListener("pointerdown", e => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || node.scrollHeight <= node.clientHeight) return;
+      active = true; moved = false; startY = e.clientY; startScroll = node.scrollTop;
+      onMove = ev => {
+        if (!active) return;
+        const dy = ev.clientY - startY;
+        if (!moved && Math.abs(dy) > 6) { moved = true; node.classList.add("dragging"); }
+        if (moved) { node.scrollTop = startScroll - dy; ev.preventDefault(); }
+      };
+      onUp = () => {
+        active = false;
+        node.classList.remove("dragging");
+        if (!moved && editable) node.focus();
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    });
+    node.addEventListener("selectstart", e => { if (active && moved) e.preventDefault(); });
+  }
 
   function build() {
     const root = $("word");
     root.replaceChildren();
 
-    const bar = el("div", "", "w-bar");
-    const prev = el("button", "←", "w-nav"); prev.type = "button"; prev.id = "w-prev"; prev.title = "Previous day"; prev.setAttribute("aria-label", "Previous day");
-    const date = el("input"); date.type = "date"; date.id = "w-date"; date.setAttribute("aria-label", "Devotional date");
-    const next = el("button", "→", "w-nav"); next.type = "button"; next.id = "w-next"; next.title = "Next day"; next.setAttribute("aria-label", "Next day");
-    const today = el("button", "Today"); today.type = "button"; today.id = "w-today";
+    const list = el("div", "", "n-view"); list.id = "w-list-view";
+    const head = el("div", "", "n-head");
+    head.append(el("h2", "WORD"));
+    const add = el("button", "+ New WORD", "p"); add.type = "button"; add.id = "w-new";
+    head.append(add);
+    const find = el("input"); find.type = "search"; find.id = "w-search";
+    find.placeholder = "Search date, verse or notes…";
+    const ul = el("ul", "", "n-cards"); ul.id = "w-cards";
+    list.append(head, find, ul);
+
+    const ed = el("div", "", "n-view"); ed.id = "w-editor-view"; ed.hidden = true;
+    const bar = el("div", "", "n-bar");
+    const back = el("button", "← WORD"); back.type = "button"; back.id = "w-back";
     const state = el("small", "", "n-state"); state.id = "w-state";
-    bar.append(prev, date, next, today, state);
+    bar.append(back, state);
 
-    const hist = el("details", "", "w-history"); hist.id = "w-history";
-    hist.append(el("summary", "Previous devotionals"));
-    const histList = el("div", "", "w-history-list"); histList.id = "w-history-list";
-    hist.append(histList);
+    const form = el("form", "", "n-form"); form.id = "w-form";
+    const dateLabel = el("label", "Date");
+    const dateIn = el("input"); dateIn.type = "date"; dateIn.id = "w-date"; dateIn.max = todayISO();
+    dateLabel.append(dateIn);
 
-    const w = el("section", "", "w-section");
+    const w = el("div", "", "w-section");
     w.append(el("h2", "Word of the Day"), el("small", "The Bible verse or passage for the day."));
     const refLabel = el("label", "Verse reference");
     const ref = el("input"); ref.type = "text"; ref.id = "w-ref"; ref.maxLength = 120; ref.autocomplete = "off";
@@ -61,48 +95,34 @@
     prayIn.placeholder = "Lord, here is my prayer…";
     pray.append(prayIn);
 
-    const bottom = el("div", "", "w-bottom");
+    const bottom = el("div", "", "n-bottom");
     const save = el("button", "Save", "p"); save.type = "button"; save.id = "w-save";
     bottom.append(save);
 
-    root.append(bar, hist, w, obs, refl, pray, bottom);
+    form.append(dateLabel, w, obs, refl, pray, bottom);
+    ed.append(bar, form);
+    root.append(list, ed);
+
     enableDragScroll(box);
     enableDragScroll(obsIn, true);
     enableDragScroll(reflIn, true);
     enableDragScroll(prayIn, true);
   }
 
-  // Touch uses native pan-y scrolling; mouse can drag-scroll long text without selecting it.
-  function enableDragScroll(node, editable) {
-    let active = false, startY = 0, startScroll = 0, moved = false, onMove = null, onUp = null;
-    node.addEventListener("pointerdown", e => {
-      if (e.pointerType !== "mouse" || e.button !== 0 || node.scrollHeight <= node.clientHeight) return;
-      active = true; moved = false; startY = e.clientY; startScroll = node.scrollTop;
-      onMove = ev => {
-        if (!active) return;
-        const dy = ev.clientY - startY;
-        if (!moved && Math.abs(dy) > 6) { moved = true; node.classList.add("dragging"); }
-        if (moved) { node.scrollTop = startScroll - dy; ev.preventDefault(); }
-      };
-      onUp = () => {
-        active = false;
-        node.classList.remove("dragging");
-        if (!moved && editable) node.focus();
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onUp);
-        window.removeEventListener("pointercancel", onUp);
-      };
-      window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", onUp);
-      window.addEventListener("pointercancel", onUp);
-    });
-    node.addEventListener("selectstart", e => { if (active && moved) e.preventDefault(); });
-  }
-
   function setDirty(v) {
     dirty = !!v;
     const s = $("w-state");
     if (s) s.textContent = dirty ? "● Unsaved changes" : (current?.id ? "Saved" : "");
+  }
+  function showView(which) {
+    view = which;
+    $("w-list-view").hidden = which !== "list";
+    $("w-editor-view").hidden = which !== "editor";
+    scrollTo(0, 0);
+  }
+  function canLeave() {
+    if (!dirty) return true;
+    return confirm("You have unsaved changes to this devotional. Leave without saving?");
   }
   function renderVerse(v) {
     const box = $("w-verse-box");
@@ -114,10 +134,6 @@
       box.replaceChildren();
       box.hidden = true;
     }
-  }
-  function canLeave() {
-    if (!dirty) return true;
-    return confirm("You have unsaved changes to this devotional. Leave without saving?");
   }
   function scheduleSave() {
     clearTimeout(saveTimer);
@@ -171,7 +187,6 @@
       if (queuedAuto) { queuedAuto = false; scheduleSave(); }
     }
   }
-  const ok = r => { if (r.error) throw r.error; return r.data; };
 
   async function fillVerse(raw) {
     const ref = String(raw || "").trim();
@@ -195,22 +210,54 @@
     }
   }
 
-  function renderHistory() {
-    const list = $("w-history-list");
-    const rows = entries.filter(e => e.dev_date !== dateKey);
-    if (!rows.length) {
-      list.replaceChildren(el("small", "No previous devotionals yet.", "empty"));
-      return;
-    }
-    list.replaceChildren(...rows.map(e => {
-      const b = el("button", e.dev_date + (e.reference ? " · " + e.reference : ""), "w-chip");
-      b.type = "button";
-      b.onclick = () => goToDate(e.dev_date);
-      return b;
-    }));
+  function snippet(text) {
+    return String(text || "").replace(/\s+/g, " ").trim().slice(0, 160);
   }
+  function renderList() {
+    const q = search.trim().toLowerCase();
+    const rows = entries.filter(e => !q || [e.dev_date, e.reference, e.verse_text, e.observation, e.reflection, e.prayer]
+      .some(v => String(v || "").toLowerCase().includes(q)));
+    const ul = $("w-cards");
+    ul.replaceChildren(...(rows.length ? rows.map(e => {
+      const li = el("li", "", "n-card");
+      const main = el("div", "", "n-card-main");
+      main.append(el("b", e.reference ? "WORD · " + e.reference : "WORD of the Day"), el("small", e.dev_date || ""));
+      if (e.verse_text) {
+        const vs = el("small", snippet(e.verse_text), "w-card-verse");
+        main.append(vs);
+      }
+      const actions = el("div", "", "n-actions");
+      const op = el("button", "Open", "n-open"); op.type = "button"; op.onclick = () => open(e);
+      const del = el("button", "✕", "del"); del.type = "button"; del.ariaLabel = "Delete WORD for " + (e.dev_date || "");
+      del.onclick = async () => {
+        if (deleteArmed !== e.id) {
+          deleteArmed = e.id; del.classList.add("armed");
+          say("Tap ✕ again to delete.");
+          clearTimeout(deleteTimer);
+          deleteTimer = setTimeout(() => { deleteArmed = null; del.classList.remove("armed"); }, 3000);
+          return;
+        }
+        deleteArmed = null; clearTimeout(deleteTimer); del.disabled = true;
+        try {
+          ok(await DB.from("word_devotionals").delete().eq("id", e.id));
+          if (current?.id === e.id) fill(null);
+          say("WORD entry deleted.");
+          await load();
+        } catch (err) { say(err.message, true); del.disabled = false; }
+      };
+      actions.append(op, del);
+      main.onclick = () => open(e);
+      main.tabIndex = 0;
+      main.onkeydown = ev => { if (ev.key === "Enter") open(e); };
+      li.append(main, actions);
+      enableDragScroll(vs);
+      return li;
+    }) : [el("li", q ? "No WORD entries match your search." : "No WORD entries yet. Tap + New WORD to start.", "empty")]));
+  }
+
   function fill(entry) {
     current = entry || null;
+    $("w-date").value = dateKey;
     $("w-ref").value = entry?.reference || "";
     const v = entry?.verse_text ? {
       reference: entry.reference || "",
@@ -226,26 +273,31 @@
     dirty = false;
     setDirty(false);
   }
-  async function goToDate(d) {
-    if (!d || d > todayISO()) return;
+  function open(entry, d) {
+    clearTimeout(saveTimer);
     clearTimeout(fetchTimer);
     fetchSeq++;
+    dateKey = d || entry?.dev_date || todayISO();
+    fill(entry);
+    const st = $("w-state"); if (st) st.textContent = entry ? "Saved" : "";
+    showView("editor");
+    setTimeout(() => $("w-ref").focus(), 0);
+  }
+  async function back() {
+    clearTimeout(saveTimer);
     if (dirty) await save(true);
-    if (dirty) { if (!confirm("Could not save changes yet. Leave anyway?")) { $("w-date").value = dateKey; return; } }
-    dateKey = d;
-    $("w-date").value = d;
-    $("w-next").disabled = d >= todayISO();
-    fill(entries.find(e => e.dev_date === d) || null);
-    renderHistory();
+    if (dirty) { if (!confirm("Could not save changes yet. Leave anyway?")) return; }
+    dirty = false;
+    setDirty(false);
+    showView("list");
+    renderList();
   }
   async function load() {
     if (!DB) return;
     const { data, error } = await DB.from("word_devotionals").select().order("dev_date", { ascending: false });
     if (error) return say(error.message, true);
     entries = data || [];
-    renderHistory();
-    const row = entries.find(e => e.dev_date === dateKey);
-    if (row && !dirty) fill(row);
+    renderList();
     window.wordRefresh?.();
   }
   function weekDone(dates) {
@@ -260,20 +312,31 @@
     dirty = false;
     dateKey = todayISO();
     fill(null);
-    renderHistory();
+    showView("list");
   }
+
   function init() {
-    if ($("w-verse-box")) return;
+    if ($("w-list-view")) return;
     build();
     dateKey = todayISO();
-    $("w-date").value = dateKey;
-    $("w-date").max = dateKey;
-    $("w-next").disabled = true;
-
-    $("w-prev").onclick = () => goToDate(shiftDate(dateKey, -1));
-    $("w-next").onclick = () => goToDate(shiftDate(dateKey, 1));
-    $("w-today").onclick = () => goToDate(todayISO());
-    $("w-date").onchange = e => goToDate(e.target.value);
+    $("w-new").onclick = () => {
+      const today = todayISO();
+      open(entries.find(e => e.dev_date === today) || null, today);
+    };
+    $("w-search").oninput = e => { search = e.target.value; renderList(); };
+    $("w-back").onclick = back;
+    $("w-save").onclick = () => save(false);
+    $("w-form").onsubmit = e => { e.preventDefault(); save(false); };
+    $("w-date").onchange = async e => {
+      const d = e.target.value;
+      if (!d || d > todayISO()) { e.target.value = dateKey; return; }
+      if (d === dateKey) return;
+      if (dirty) await save(true);
+      if (dirty) { if (!confirm("Could not save changes yet. Leave anyway?")) { e.target.value = dateKey; return; } }
+      dateKey = d;
+      fill(entries.find(x => x.dev_date === d) || null);
+      renderList();
+    };
     $("w-load").onclick = () => fillVerse($("w-ref").value);
     $("w-clear").onclick = () => {
       fetchSeq++; clearTimeout(fetchTimer);
@@ -281,7 +344,6 @@
       renderVerse(null);
       scheduleSave();
     };
-    $("w-save").onclick = () => save(false);
 
     const ref = $("w-ref");
     ref.addEventListener("keydown", e => {
@@ -309,5 +371,5 @@
     load();
   }
 
-  window.Word = { init, canLeave, reset, load, weekDone, isDirty: () => dirty, flushSave: async () => { clearTimeout(saveTimer); if (dirty) await save(true); } };
+  window.Word = { init, canLeave, reset, load, openList: load, weekDone, back, isDirty: () => dirty, flushSave: async () => { clearTimeout(saveTimer); if (dirty) await save(true); } };
 })();

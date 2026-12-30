@@ -217,26 +217,15 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
 .n-bottom{display:flex;gap:.6rem;border-top:1px solid var(--line);padding-top:.8rem}
 .n-bottom button.p{flex:1}
 @media(min-width:900px){#notes{max-width:56rem;margin:0 auto;width:100%}}
-/* WORD */
-.w-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
-.w-bar input[type=date]{width:auto;min-width:10.5rem;flex:1;min-height:40px}
-.w-bar .w-nav{width:40px;min-height:40px;padding:.25rem;flex:none;font-weight:700}
-.w-bar #w-today{width:auto;flex:none;min-height:40px;padding:.35rem .8rem}
-.w-bar .n-state{margin-left:auto}
-.w-history{margin-bottom:1rem;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:.55rem .85rem}
-.w-history summary{cursor:pointer;font-size:.86rem;font-weight:700;color:var(--teal)}
-.w-history[open] summary{margin-bottom:.6rem}
-.w-history-list{display:flex;flex-wrap:wrap;gap:6px}
-.w-chip{width:auto;min-height:34px;padding:.25rem .7rem;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:.8rem;font-weight:600;color:var(--ink)}
+/* WORD (matches Preaching Notes cards and editor) */
 .w-section{display:grid;gap:.45rem}
 .w-section h2{margin:0}
 .w-section textarea{min-height:7rem;max-height:14rem;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .w-ref-actions{display:flex;gap:.5rem;flex-wrap:wrap}
 .w-ref-actions button{width:auto;min-height:38px;padding:.3rem .8rem;font-size:.85rem;font-weight:600}
 .w-verse-box{margin-top:.3rem;max-height:16rem;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;cursor:grab}
-.w-section textarea.dragging,.w-verse-box.dragging{cursor:grabbing;user-select:none}
-.w-bottom{display:flex;gap:.6rem;border-top:1px solid var(--line);padding-top:.8rem}
-.w-bottom button.p{flex:1}
+.w-card-verse{display:block;max-height:4.5rem;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;white-space:pre-line;color:var(--mut);font-size:.8rem;cursor:grab}
+.w-section textarea.dragging,.w-verse-box.dragging,.w-card-verse.dragging{cursor:grabbing;user-select:none}
 @media(min-width:900px){#word{max-width:56rem;margin:0 auto;width:100%}}
 </style>
 </head>
@@ -409,6 +398,7 @@ const tab=async n=>{
  }
  for(const k of ["home","plan","notes","word"]){$(k).hidden=k!=n;$("t-"+k).className=k==n?"on":""}
  if(n==="notes"&&window.Notes)window.Notes.openList();
+ if(n==="word"&&window.Word)window.Word.openList();
  scrollTo(0,0);
 };
 $("t-home").onclick=()=>tab("home");$("t-plan").onclick=()=>tab("plan");$("t-notes").onclick=()=>tab("notes");$("t-word").onclick=()=>tab("word");
