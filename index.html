@@ -7,7 +7,14 @@
 <meta name="theme-color" content="#0f6b63">
 <meta name="description" content="Your weekly ministry rhythm, tasks, reminders and reflection.">
 <link rel="manifest" href="manifest.json">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://pkg.api.bible; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://fums.api.bible; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<!-- API.Bible Fair Use Management System (FUMS) tracker -->
+<script src="https://pkg.api.bible/fumsV3.min.js"></script>
+<script>
+ window.fumsData = window.fumsData || [];
+ window.fums = window.fums || function () { window.fumsData.push(arguments); };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -153,6 +160,48 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
  #days,#rhythm{grid-column:1/-1}
  #toast{left:auto;right:1.5rem;bottom:1.5rem;max-width:23rem}
 }
+/* Preaching Notes */
+.n-view{display:grid;gap:1rem}
+.n-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.n-head h2{margin:0}
+.n-head button{width:auto;flex:none}
+.n-cards{display:grid;gap:.6rem}
+.n-card{display:flex!important;align-items:center;justify-content:space-between;gap:.8rem;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem!important;cursor:pointer}
+.n-card:hover{border-color:var(--teal)}
+.n-card-main{min-width:0;display:grid;gap:.15rem}
+.n-card-main b{font-size:1rem;overflow-wrap:anywhere}
+.n-card-main small{font-size:.8rem}
+.n-snip{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n-actions{display:flex;gap:.4rem;flex:none}
+.n-actions button{width:36px;min-height:36px;padding:.25rem;font-size:.85rem}
+.n-actions .n-open{width:auto;padding:.3rem .8rem;font-weight:600}
+.n-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.6rem;background:var(--card);padding:.3rem 0 .7rem;border-bottom:1px solid var(--line)}
+.n-bar button{width:auto;flex:none}
+.n-bar button.p{flex:1}
+.n-state{margin-left:auto;color:var(--orange);font-size:.78rem;font-weight:600;white-space:nowrap}
+.n-form{display:grid;gap:.85rem}
+.n-more{border:1px solid var(--line);border-radius:12px;padding:.6rem .85rem;background:var(--soft)}
+.n-more summary{cursor:pointer;font-size:.86rem;font-weight:700;color:var(--teal)}
+.n-more[open] summary{margin-bottom:.75rem}
+.n-tools{display:flex;flex-wrap:wrap;gap:4px;padding:.45rem;border:1px solid var(--line);border-radius:12px 12px 0 0;background:var(--soft)}
+.n-tools button{width:auto;min-width:34px;min-height:34px;padding:.2rem .5rem;font-size:.82rem;font-weight:700;border-radius:8px;background:var(--card);color:var(--ink)}
+.n-tools button:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.n-editor{min-height:20rem;padding:1rem;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:var(--card);color:var(--ink);line-height:1.7;overflow-wrap:anywhere}
+.n-editor:empty::before{content:attr(data-placeholder);color:var(--mut);pointer-events:none}
+.n-editor h1{font-size:1.7rem}.n-editor h2{font-size:1.4rem}.n-editor h3{font-size:1.15rem}
+.n-editor blockquote{border-left:3px solid var(--teal);margin:.8rem 0;padding:.5rem .9rem;background:var(--soft);border-radius:0 10px 10px 0}
+.n-editor img{max-width:100%;height:auto;border-radius:10px}
+.n-editor hr{border:0;border-top:2px solid var(--line);margin:1rem 0}
+.auto-verse{border-left:3px solid var(--orange)!important;background:var(--soft);margin:.7rem 0!important;padding:.7rem 1rem!important}
+.auto-verse .verse-label{font-weight:700;color:var(--teal);font-size:.85rem;margin:0 0 .3rem}
+.auto-verse .verse-text{white-space:pre-line;margin:0}
+.auto-verse .verse-copy{display:block;margin-top:.45rem;font-size:.72rem;color:var(--mut)}
+.n-status{min-height:1.2rem;color:var(--orange);font-size:.84rem;font-weight:600}
+.n-status:empty{display:none}
+.n-copy{display:block;font-size:.74rem;line-height:1.45}
+.n-bottom{display:flex;gap:.6rem;border-top:1px solid var(--line);padding-top:.8rem}
+.n-bottom button.p{flex:1}
+@media(min-width:900px){#notes{max-width:56rem;margin:0 auto;width:100%}}
 </style>
 </head>
 <body>
@@ -224,9 +273,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
     <section id="settings"><h3>Notifications</h3><small>Get a phone reminder even when the app is closed.</small><div class="btns"><button id="notify" class="p" type="button">Turn on notifications</button><button id="out-m" class="mobile-only" type="button">Sign out</button></div></section>
    </div>
   </div>
-  <div id="notes" hidden>
-   <section><h2>Preaching Notes</h2><small>Your sermon notes will live here.</small><p>Send the features you want for this tab and I’ll build them here.</p></section>
-  </div>
+  <div id="notes" hidden></div>
  </div>
  <dialog id="done-dialog" aria-label="How was it done?">
   <h2>How was it done?</h2>
@@ -313,7 +360,12 @@ const PLABEL={urgent:"Urgent",high:"High",medium:"Medium",low:"Low"};
 function setPri(v){v=PRIOS.includes(v)?v:"medium";$("pri").value=v;for(const b of $("prios").children)b.classList.toggle("on",b.dataset.p===v)}
 $("prios").onclick=e=>{const b=e.target.closest("button[data-p]");if(b)setPri(b.dataset.p)};
 setPri("medium");
-const tab=n=>{for(const k of ["home","plan","notes"]){$(k).hidden=k!=n;$("t-"+k).className=k==n?"on":""}scrollTo(0,0)};
+const tab=n=>{
+ if(n!=="notes"&&!$("notes").hidden&&window.Notes&&!window.Notes.canLeave())return;
+ for(const k of ["home","plan","notes"]){$(k).hidden=k!=n;$("t-"+k).className=k==n?"on":""}
+ if(n==="notes"&&window.Notes)window.Notes.openList();
+ scrollTo(0,0);
+};
 $("t-home").onclick=()=>tab("home");$("t-plan").onclick=()=>tab("plan");$("t-notes").onclick=()=>tab("notes");
 
 const isDone=(t,c)=>t.once_week?!!t.done_week:t.done_week==c.week;
@@ -453,10 +505,13 @@ async function start(){
    ok(await DB.auth.updateUser({data:{seeded:true}}));await load();
   }
  }catch(e){say(e.message,true)}
+ window.Notes?.init();
 }
 $("auth").onsubmit=async e=>{e.preventDefault();try{ok(await DB.auth.signInWithPassword({email:$("email").value,password:$("pw").value}));location.reload()}catch(err){say(err.message,true)}};
 $("up").onclick=async()=>{if(!$("auth").reportValidity())return;try{const d=ok(await DB.auth.signUp({email:$("email").value,password:$("pw").value}));d.session?location.reload():say("Check your email, then sign in.")}catch(err){say(err.message,true)}};
 const signOut=async()=>{
+ if(!window.Notes?.canLeave())return;
+ window.Notes?.reset();
  try{
   const reg=await navigator.serviceWorker?.getRegistration();
   const s=reg&&await reg.pushManager.getSubscription();
@@ -504,7 +559,8 @@ function tick(){
 setInterval(tick,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-start();
 </script>
+<script src="notes.js"></script>
+<script>start();</script>
 </body>
 </html>

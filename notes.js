@@ -1,0 +1,462 @@
+(function () {
+ const BUCKET = "preaching-note-images";
+ const PURIFY = window.DOMPurify;
+ let notes = [], current = null, dirty = false, view = "list", search = "";
+ let undoStack = [], redoStack = [], lastTypeCommit = 0, verseBusy = false;
+ let deleteArmed = null, deleteTimer = null;
+
+ const clean = html => {
+  const safe = PURIFY
+   ? PURIFY.sanitize(html || "", { ADD_ATTR: ["data-path"], FORBID_TAGS: ["script", "style", "iframe", "object", "embed", "form", "input", "button"] })
+   : String(html || "").replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
+  // Only images saved in our private bucket are allowed.
+  const box = document.createElement("div");
+  box.innerHTML = safe;
+  for (const img of box.querySelectorAll("img")) {
+   if (!img.getAttribute("data-path")) img.remove();
+   else img.removeAttribute("src");
+  }
+  return box.innerHTML;
+ };
+ const escape = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+ const todayISO = () => iso(new Date());
+
+ function build() {
+  const root = $("notes");
+  root.replaceChildren();
+  const list = el("div", "", "n-view");
+  list.id = "n-list-view";
+  const head = el("div", "", "n-head");
+  const title = el("h2", "Preaching Notes");
+  const add = el("button", "+ New note", "p");
+  add.type = "button"; add.id = "n-new";
+  head.append(title, add);
+  const find = el("input");
+  find.type = "search"; find.id = "n-search";
+  find.placeholder = "Search title, preacher, passage or tags…";
+  const ul = el("ul", "", "n-cards"); ul.id = "n-cards";
+  list.append(head, find, ul);
+
+  const ed = el("div", "", "n-view"); ed.id = "n-editor-view"; ed.hidden = true;
+  const bar = el("div", "", "n-bar");
+  const back = el("button", "← Notes"); back.type = "button"; back.id = "n-back";
+  const state = el("small", "", "n-state"); state.id = "n-state";
+  const topSave = el("button", "Save", "p"); topSave.type = "button"; topSave.id = "n-save-top";
+  bar.append(back, state, topSave);
+  const form = el("form", "", "n-form"); form.id = "n-form";
+  const t = el("label", "Sermon Title"); const tIn = el("input"); tIn.id = "n-title"; tIn.maxLength = 160; tIn.placeholder = "What is the message about?"; t.append(tIn);
+  const row = el("div", "", "row2");
+  const pr = el("label", "Preacher"); const prIn = el("input"); prIn.id = "n-preacher"; prIn.maxLength = 120; prIn.placeholder = "Your name"; pr.append(prIn);
+  const dt = el("label", "Date"); const dtIn = el("input"); dtIn.type = "date"; dtIn.id = "n-date"; dt.append(dtIn);
+  row.append(pr, dt);
+  const more = el("details", "", "n-more"); more.id = "n-more";
+  more.append(el("summary", "More details"));
+  const m1 = el("div", "", "row2");
+  const ser = el("label", "Series"); const serIn = el("input"); serIn.id = "n-series"; serIn.maxLength = 120; ser.append(serIn);
+  const pas = el("label", "Main passage"); const pasIn = el("input"); pasIn.id = "n-passage"; pasIn.maxLength = 120; pas.append(pasIn);
+  m1.append(ser, pas);
+  const m2 = el("div", "", "row2");
+  const loc = el("label", "Location"); const locIn = el("input"); locIn.id = "n-location"; locIn.maxLength = 120; loc.append(locIn);
+  const tag = el("label", "Tags (comma separated)"); const tagIn = el("input"); tagIn.id = "n-tags"; tagIn.maxLength = 200; tagIn.placeholder = "faith, prayer, Sunday"; tag.append(tagIn);
+  m2.append(loc, tag);
+  more.append(m1, m2);
+
+  const tools = el("div", "", "n-tools"); tools.id = "n-tools";
+  tools.setAttribute("role", "toolbar");
+  tools.setAttribute("aria-label", "Formatting");
+  const CMDS = [
+   ["P", "formatBlock", "<P>", "Paragraph"], ["H1", "formatBlock", "<H1>", "Heading 1"],
+   ["H2", "formatBlock", "<H2>", "Heading 2"], ["H3", "formatBlock", "<H3>", "Heading 3"],
+   ["B", "bold", null, "Bold"], ["I", "italic", null, "Italic"], ["U", "underline", null, "Underline"],
+   ["S", "strikeThrough", null, "Strikethrough"], ["🖍", "hiliteColor", "#ffe58f", "Highlight"],
+   ["• List", "insertUnorderedList", null, "Bullet list"], ["1. List", "insertOrderedList", null, "Numbered list"],
+   ["⬅", "justifyLeft", null, "Align left"], ["⬌", "justifyCenter", null, "Align center"], ["➡", "justifyRight", null, "Align right"],
+   ["❝", "formatBlock", "<BLOCKQUOTE>", "Quote"], ["─", "divider", null, "Divider"],
+   ["🖼", "image", null, "Insert image"], ["↶", "undo", null, "Undo"], ["↷", "redo", null, "Redo"]
+  ];
+  for (const [label, cmd, val, tip] of CMDS) {
+   const b = el("button", label); b.type = "button"; b.title = tip;
+   b.dataset.cmd = cmd; b.dataset.val = val || "";
+   tools.append(b);
+  }
+  const editor = el("div", "", "n-editor"); editor.id = "n-editor";
+  editor.contentEditable = "true"; editor.setAttribute("role", "textbox"); editor.setAttribute("aria-multiline", "true");
+  editor.setAttribute("aria-label", "Sermon notes");
+  editor.dataset.placeholder = "Write your sermon here… Type a reference like John 3:16 or Rom 8:28-30, then press Space or Enter to insert the NIV text.";
+  const hint = el("small", "Tip: type a reference such as John 3:16, Rom 8:28-30 or 1 Cor 13 and press Space or Enter to insert the NIV text. Undo removes it.");
+  const status = el("div", "", "n-status"); status.id = "n-status"; status.setAttribute("role", "status");
+  const copy = el("small", "Scripture text is provided by API.Bible (NIV).", "n-copy"); copy.id = "n-copy";
+  const bottom = el("div", "", "n-bottom");
+  const botSave = el("button", "Save note", "p"); botSave.type = "button"; botSave.id = "n-save-bottom";
+  const discard = el("button", "Cancel"); discard.type = "button"; discard.id = "n-cancel";
+  bottom.append(botSave, discard);
+  const file = el("input"); file.type = "file"; file.id = "n-image"; file.accept = "image/*"; file.hidden = true;
+  form.append(t, row, more, tools, editor, hint, status, copy, bottom, file);
+  ed.append(bar, form);
+  root.append(list, ed);
+ }
+
+ function setDirty(v) {
+  dirty = !!v;
+  const s = $("n-state");
+  if (s) s.textContent = dirty ? "● Unsaved changes" : "";
+ }
+ function showView(which) {
+  view = which;
+  $("n-list-view").hidden = which !== "list";
+  $("n-editor-view").hidden = which !== "editor";
+  scrollTo(0, 0);
+ }
+ function canLeave() {
+  if (!dirty) return true;
+  return confirm("You have unsaved changes to this preaching note. Leave without saving?");
+ }
+ function stripDirtyImages() {
+  for (const img of $("n-editor").querySelectorAll("img")) {
+   if (img.getAttribute("data-path")) img.removeAttribute("src");
+   else img.remove();
+  }
+ }
+ function snapshot() {
+  const box = document.createElement("div");
+  box.innerHTML = $("n-editor").innerHTML;
+  for (const img of box.querySelectorAll("img")) {
+   if (img.getAttribute("data-path")) img.removeAttribute("src");
+   else img.remove();
+  }
+  return box.innerHTML;
+ }
+ function commit() {
+  const html = snapshot();
+  if (undoStack[undoStack.length - 1] !== html) {
+   undoStack.push(html);
+   if (undoStack.length > 100) undoStack.shift();
+  }
+  redoStack = [];
+  lastTypeCommit = performance.now();
+ }
+ function setEditor(html) {
+  $("n-editor").innerHTML = clean(html);
+  undoStack = [$("n-editor").innerHTML];
+  redoStack = [];
+ }
+ function undo() {
+  if (undoStack.length < 2) return;
+  redoStack.push(undoStack.pop());
+  const html = undoStack[undoStack.length - 1];
+  $("n-editor").innerHTML = html;
+  resolveImages();
+  setDirty(true);
+ }
+ function redo() {
+  if (!redoStack.length) return;
+  const html = redoStack.pop();
+  undoStack.push(html);
+  $("n-editor").innerHTML = html;
+  resolveImages();
+  setDirty(true);
+ }
+ function placeEnd() {
+  const ed = $("n-editor");
+  const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false);
+  const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+ }
+ function command(cmd, val) {
+  const ed = $("n-editor");
+  if (cmd === "undo") return undo();
+  if (cmd === "redo") return redo();
+  if (cmd === "divider") {
+   commit(); ed.focus();
+   document.execCommand("insertHTML", false, "<hr><p><br></p>");
+   return setDirty(true);
+  }
+  if (cmd === "image") return $("n-image").click();
+  commit(); ed.focus();
+  document.execCommand(cmd, false, val || null);
+  setDirty(true);
+ }
+ async function resolveImages() {
+  if (!DB) return;
+  const imgs = [...$("n-editor").querySelectorAll("img[data-path]")];
+  for (const img of imgs) {
+   const path = img.getAttribute("data-path");
+   if (!path) continue;
+   const { data, error } = await DB.storage.from(BUCKET).createSignedUrl(path, 7 * 24 * 3600);
+   if (!error && data?.signedUrl) img.src = data.signedUrl;
+   else img.alt = "Image unavailable";
+  }
+ }
+ async function uploadImage(file) {
+  if (!file || !file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+   return say("Please choose an image under 5 MB.", true);
+  }
+  const { data: { user } } = await DB.auth.getUser();
+  if (!user) return say("Please sign in first.", true);
+  const ext = (file.name.split(".").pop() || "png").replace(/[^a-z0-9]/gi, "").toLowerCase() || "png";
+  const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+  $("n-status").textContent = "Uploading image…";
+  const { error } = await DB.storage.from(BUCKET).upload(path, file, { contentType: file.type });
+  if (error) {
+   $("n-status").textContent = "";
+   return say("Image upload failed: " + error.message, true);
+  }
+  const ed = $("n-editor");
+  commit(); ed.focus();
+  const obj = URL.createObjectURL(file);
+  document.execCommand("insertHTML", false, `<img data-path="${escape(path)}" src="${obj}" alt="Sermon image">`);
+  $("n-status").textContent = "";
+  setDirty(true);
+ }
+
+ // Reference detection: Space needs chapter:verse; Enter also allows chapter-only.
+ function isRefText(cand, onEnter) {
+  if (!cand || cand.length > 60 || /^https?:/i.test(cand)) return false;
+  if (!/^\d?\s*[A-Za-z][A-Za-z\s.]*\s+\d+(?::\d+(?:\s*-\s*\d+)?)?$/.test(cand)) return false;
+  if (!onEnter && !cand.includes(":")) return false; // "John 3" waits for Enter
+  return true;
+ }
+ function candidateBeforeCaret(onEnter) {
+  const s = window.getSelection();
+  if (!s || !s.rangeCount) return "";
+  const r = s.getRangeAt(0);
+  if (!r.collapsed || !$("n-editor").contains(r.startContainer)) return "";
+  const pre = r.cloneRange();
+  pre.setStart(r.startContainer, 0);
+  const line = pre.toString().split("\n").pop() || "";
+  const tail = line.slice(-90).trim();
+  if (!tail) return "";
+  // Support "John 3:16; Romans 5:8"
+  if (tail.includes(";")) {
+   const parts = tail.split(";").map(x => x.trim()).filter(Boolean);
+   if (parts.length > 1 && parts.length <= 5 && parts.every(p => isRefText(p, onEnter))) return parts.join("; ");
+  }
+  const parts = tail.split(";");
+  const cand = parts[parts.length - 1].trim();
+  return isRefText(cand, onEnter) ? cand : "";
+ }
+ function verseBlock(item) {
+  const bq = el("blockquote", "", "auto-verse");
+  bq.append(el("p", item.reference + " · NIV", "verse-label"));
+  const text = el("p", "", "verse-text");
+  text.textContent = item.content.trim();
+  bq.append(text);
+  if (item.copyright) bq.append(el("small", item.copyright, "verse-copy"));
+  return bq;
+ }
+ async function autoVerse(onEnter) {
+  if (verseBusy || !DB) return;
+  const ref = candidateBeforeCaret(onEnter);
+  if (!ref) return;
+  verseBusy = true;
+  const st = $("n-status");
+  try {
+   const refs = ref.split(";").map(x => x.trim()).filter(Boolean);
+   const items = [], tokens = [];
+   for (const r of refs) {
+    st.textContent = "Loading NIV text for " + r + "…";
+    const { data, error } = await DB.functions.invoke("get-verse", { body: { reference: r } });
+    if (error) throw new Error("Could not reach the verse service. Check your connection and try again.");
+    if (!data || !data.content) throw new Error(data?.error || "No scripture text returned.");
+    items.push(data);
+    if (data.fumsToken) tokens.push(data.fumsToken);
+    if (data.copyright) $("n-copy").textContent = "Scripture: " + data.copyright;
+   }
+   commit();
+   const ed = $("n-editor");
+   ed.focus();
+   // Insert after the current top-level block, leaving the typed reference above it.
+   const sel = window.getSelection();
+   let node = sel && sel.rangeCount ? sel.getRangeAt(0).startContainer : ed;
+   while (node && node.parentNode !== ed) node = node.parentNode;
+   const after = node && node.parentNode === ed ? node.nextSibling : null;
+   for (const item of items) {
+    const block = verseBlock(item);
+    ed.insertBefore(block, after);
+    const spacer = el("p"); spacer.append(el("br"));
+    ed.insertBefore(spacer, after);
+   }
+   if (window.fums && tokens.length) window.fums("trackView", tokens);
+   st.textContent = "";
+   setDirty(true);
+  } catch (e) {
+   st.textContent = /not a valid|Invalid/i.test(e.message)
+    ? `"${ref}" is not a valid Bible reference.`
+    : (navigator.onLine === false ? "You are offline. Connect to the internet to load NIV scripture." : (e.message || "Could not load scripture right now."));
+  } finally {
+   verseBusy = false;
+  }
+ }
+
+ function fill(n) {
+  current = n;
+  $("n-title").value = n?.title || "";
+  $("n-preacher").value = n?.preacher || "";
+  $("n-date").value = n?.note_date || todayISO();
+  $("n-series").value = n?.series || "";
+  $("n-passage").value = n?.main_passage || "";
+  $("n-location").value = n?.location || "";
+  $("n-tags").value = n?.tags || "";
+  setEditor(n?.body || "");
+  resolveImages();
+  setDirty(false);
+ }
+ function open(n) {
+  fill(n);
+  showView("editor");
+  setTimeout(() => $("n-title").focus(), 0);
+ }
+ async function load() {
+  if (!DB) return;
+  const { data, error } = await DB.from("preaching_notes").select().order("updated_at", { ascending: false });
+  if (error) return say(error.message, true);
+  notes = data || [];
+  renderList();
+ }
+ function snippet(html) {
+  const box = document.createElement("div");
+  box.innerHTML = clean(html);
+  return (box.textContent || "").replace(/\s+/g, " ").trim().slice(0, 120);
+ }
+ function renderList() {
+  const q = search.trim().toLowerCase();
+  const rows = notes.filter(n => !q || [n.title, n.preacher, n.note_date, n.main_passage, n.series, n.tags]
+   .some(v => String(v || "").toLowerCase().includes(q)));
+  const ul = $("n-cards");
+  ul.replaceChildren(...(rows.length ? rows.map(n => {
+   const li = el("li", "", "n-card");
+   const main = el("div", "", "n-card-main");
+   main.append(el("b", n.title || "Untitled sermon"), el("small", [n.preacher || "No preacher", n.note_date || ""].filter(Boolean).join(" · ")));
+   if (n.main_passage) main.append(el("small", n.main_passage));
+   const s = snippet(n.body);
+   if (s) main.append(el("small", s, "n-snip"));
+   const actions = el("div", "", "n-actions");
+   const op = el("button", "Open", "n-open"); op.type = "button"; op.onclick = () => open(n);
+   const del = el("button", "✕", "del"); del.type = "button"; del.ariaLabel = "Delete " + (n.title || "note");
+   del.onclick = async () => {
+    if (deleteArmed !== n.id) {
+     deleteArmed = n.id; del.textContent = "?"; del.classList.add("armed");
+     say("Tap ? again to delete.");
+     clearTimeout(deleteTimer);
+     deleteTimer = setTimeout(() => { deleteArmed = null; del.textContent = "✕"; del.classList.remove("armed"); }, 3000);
+     return;
+    }
+    deleteArmed = null; clearTimeout(deleteTimer); del.disabled = true;
+    try {
+     const { error } = await DB.from("preaching_notes").delete().eq("id", n.id);
+     if (error) throw error;
+     if (current?.id === n.id) fill(null);
+     say("Note deleted."); await load();
+    } catch (e) { say(e.message, true); del.disabled = false; }
+   };
+   actions.append(op, del);
+   main.onclick = () => open(n);
+   main.tabIndex = 0;
+   main.onkeydown = e => { if (e.key === "Enter") open(n); };
+   li.append(main, actions);
+   return li;
+  }) : [el("li", q ? "No notes match your search." : "No preaching notes yet. Tap + New note to start.", "empty")]));
+ }
+ async function save() {
+  if (!DB) return;
+  const title = $("n-title").value.trim() || "Untitled sermon";
+  const btn = $("n-save-top");
+  btn.disabled = $("n-save-bottom").disabled = true;
+  $("n-status").textContent = "Saving…";
+  try {
+   stripDirtyImages();
+   const body = clean($("n-editor").innerHTML);
+   const { data: { user } } = await DB.auth.getUser();
+   const row = {
+    title,
+    preacher: $("n-preacher").value.trim() || null,
+    note_date: $("n-date").value || todayISO(),
+    series: $("n-series").value.trim() || null,
+    main_passage: $("n-passage").value.trim() || null,
+    location: $("n-location").value.trim() || null,
+    tags: $("n-tags").value.trim() || null,
+    body,
+    user_id: user.id,
+    updated_at: new Date().toISOString()
+   };
+   const res = current?.id
+    ? await DB.from("preaching_notes").update(row).eq("id", current.id).select().single()
+    : await DB.from("preaching_notes").insert(row).select().single();
+   if (res.error) throw res.error;
+   current = res.data;
+   $("n-title").value = current.title;
+   resolveImages();
+   setDirty(false);
+   $("n-status").textContent = "";
+   say("Note saved.");
+   await load();
+  } catch (e) {
+   $("n-status").textContent = "";
+   say(e.message, true);
+  } finally {
+   btn.disabled = $("n-save-bottom").disabled = false;
+  }
+ }
+ function back() {
+  if (!canLeave()) return;
+  setDirty(false);
+  showView("list");
+  renderList();
+ }
+ function reset() {
+  current = null;
+  fill(null);
+  setDirty(false);
+  showView("list");
+ }
+
+ function init() {
+  if ($("n-list-view")) return;
+  build();
+  $("n-new").onclick = () => { if (canLeave()) open(null); };
+  $("n-search").oninput = e => { search = e.target.value; renderList(); };
+  $("n-back").onclick = back;
+  $("n-cancel").onclick = back;
+  $("n-save-top").onclick = save;
+  $("n-save-bottom").onclick = save;
+  $("n-form").onsubmit = e => { e.preventDefault(); save(); };
+  $("n-tools").onclick = e => {
+   const b = e.target.closest("button[data-cmd]");
+   if (b) command(b.dataset.cmd, b.dataset.val);
+  };
+  $("n-image").onchange = e => {
+   const f = e.target.files?.[0];
+   e.target.value = "";
+   if (f) uploadImage(f);
+  };
+  const ed = $("n-editor");
+  ed.addEventListener("beforeinput", e => {
+   if (performance.now() - lastTypeCommit > 900) commit();
+  });
+  ed.addEventListener("input", () => setDirty(true));
+  ed.addEventListener("keydown", e => {
+   const mod = e.ctrlKey || e.metaKey;
+   if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+   if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
+   if (e.key === "Enter" && !e.shiftKey) {
+    if (candidateBeforeCaret(true)) { e.preventDefault(); autoVerse(true); }
+    return;
+   }
+   if (e.key === " " || e.key === "Spacebar") {
+    const ref = candidateBeforeCaret(false);
+    if (ref) { e.preventDefault(); autoVerse(false); }
+   }
+  });
+  for (const id of ["n-title", "n-preacher", "n-date", "n-series", "n-passage", "n-location", "n-tags"]) {
+   $(id).oninput = () => setDirty(true);
+  }
+  window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+  if (window.fums) {
+   DB?.auth.getUser().then(({ data }) => {
+    if (data?.user) window.fums("config", { userId: data.user.id });
+   });
+  }
+  load();
+ }
+
+ window.Notes = { init, canLeave, reset, load, openList: load, back };
+})();

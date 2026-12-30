@@ -1,6 +1,6 @@
-const CACHE = "planner-v2";
+const CACHE = "planner-v3";
 const STATIC = u => u.origin === location.origin
-  || ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"].includes(u.hostname);
+  || ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com", "pkg.api.bible"].includes(u.hostname);
 
 self.addEventListener("install", e => {
   self.skipWaiting();
