@@ -225,6 +225,7 @@
       if (e.verse_text) {
         const vs = el("small", snippet(e.verse_text), "w-card-verse");
         main.append(vs);
+        enableDragScroll(vs);
       }
       const actions = el("div", "", "n-actions");
       const op = el("button", "Open", "n-open"); op.type = "button"; op.onclick = () => open(e);
@@ -250,7 +251,6 @@
       main.tabIndex = 0;
       main.onkeydown = ev => { if (ev.key === "Enter") open(e); };
       li.append(main, actions);
-      enableDragScroll(vs);
       return li;
     }) : [el("li", q ? "No WORD entries match your search." : "No WORD entries yet. Tap + New WORD to start.", "empty")]));
   }
