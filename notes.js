@@ -97,7 +97,7 @@
   editor.dataset.placeholder = "Write your sermon here… Type a reference like John 3:16 or Rom 8:28-30, then press Space or Enter to insert the NIV text.";
   const hint = el("small", "Tip: type a reference such as John 3:16, Rom 8:28-30 or 1 Cor 13 and press Space or Enter to insert the NIV text. Undo removes it.");
   const status = el("div", "", "n-status"); status.id = "n-status"; status.setAttribute("role", "status");
-  const copy = el("small", "Scripture text is provided by API.Bible (NIV).", "n-copy"); copy.id = "n-copy";
+  const copy = el("small", "The Holy Bible, New International Version® NIV® Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® Used by Permission of Biblica, Inc.® All rights reserved worldwide.", "n-copy"); copy.id = "n-copy";
   const bottom = el("div", "", "n-bottom");
   const botSave = el("button", "Save", "p"); botSave.type = "button"; botSave.id = "n-save-bottom";
   bottom.append(botSave);

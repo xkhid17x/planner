@@ -40,7 +40,7 @@
     actions.append(load, clear);
     const status = el("div", "", "n-status"); status.id = "w-status"; status.setAttribute("role", "status");
     const box = el("div", "", "w-verse-box"); box.id = "w-verse-box"; box.hidden = true;
-    const copy = el("small", "Scripture text is provided by API.Bible (NIV).", "n-copy");
+    const copy = el("small", "The Holy Bible, New International Version® NIV® Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® Used by Permission of Biblica, Inc.® All rights reserved worldwide.", "n-copy");
     w.append(refLabel, actions, status, box, copy);
 
     const obs = el("section", "", "w-section");

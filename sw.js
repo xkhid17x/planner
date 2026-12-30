@@ -1,4 +1,4 @@
-const CACHE = "planner-v18";
+const CACHE = "planner-v19";
 const STATIC = u => u.origin === location.origin
   || ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com", "pkg.api.bible"].includes(u.hostname);
 
