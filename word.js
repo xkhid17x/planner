@@ -215,6 +215,11 @@
     renderHistory();
     const row = entries.find(e => e.dev_date === dateKey);
     if (row && !dirty) fill(row);
+    window.wordRefresh?.();
+  }
+  function weekDone(dates) {
+    const wanted = new Set(dates || []);
+    return entries.filter(e => wanted.has(e.dev_date) && !!(e.reference || e.verse_text || e.observation || e.reflection || e.prayer)).length;
   }
   function reset() {
     clearTimeout(saveTimer);
@@ -273,5 +278,5 @@
     load();
   }
 
-  window.Word = { init, canLeave, reset, load, isDirty: () => dirty, flushSave: async () => { clearTimeout(saveTimer); if (dirty) await save(true); } };
+  window.Word = { init, canLeave, reset, load, weekDone, isDirty: () => dirty, flushSave: async () => { clearTimeout(saveTimer); if (dirty) await save(true); } };
 })();

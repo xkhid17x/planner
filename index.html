@@ -61,6 +61,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .hero .chips span{background:#ffffff24;color:#fff;border-color:#ffffff36}
 .hero progress{accent-color:var(--orange);height:9px}
 .hero button.p{margin-top:.9rem}
+.hero .w-summary{display:block;margin:.35rem 0 0;color:#fff;font-weight:700;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #quick-dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);padding:1.4rem;width:min(30rem,calc(100vw - 2rem));max-height:90vh;overflow:auto;box-shadow:0 20px 60px #0005}
 #quick-dialog::backdrop{background:#0a1f1cb0;backdrop-filter:blur(2px)}
 #quick-dialog .btns{margin-top:.9rem}
@@ -141,9 +142,9 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
 #toast.err{background:#a42b1a;color:#fff}
 
 @media(max-width:699px){
- #tabs button{gap:.35rem;padding:.65rem .25rem;font-size:.8rem}
- #tabs button svg{width:18px;height:18px}
- #tabs button span{white-space:nowrap}
+ #tabs button{gap:0;padding:.65rem .25rem}
+ #tabs button svg{width:22px;height:22px}
+ #tabs button span{display:none}
 }
 @media(min-width:700px){
  #home{grid-template-columns:1fr 1fr}
@@ -243,10 +244,10 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
 <aside id="sidebar">
  <div class="brand"><img class="logo" src="icon-192.png" alt="Weekly Ministry Planner logo"><div><b>Weekly Ministry</b><small>Planner</small></div></div>
  <nav id="tabs" aria-label="Main menu">
-  <button id="t-home" class="on" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></button>
-  <button id="t-plan" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg><span>Planner</span></button>
-  <button id="t-notes" type="button"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg><span>Notes</span></button>
-  <button id="t-word" type="button"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2z"/></svg><span>WORD</span></button>
+  <button id="t-home" class="on" type="button" aria-label="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></button>
+  <button id="t-plan" type="button" aria-label="Planner"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg><span>Planner</span></button>
+  <button id="t-notes" type="button" aria-label="Notes"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg><span>Notes</span></button>
+  <button id="t-word" type="button" aria-label="WORD"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2z"/></svg><span>WORD</span></button>
  </nav>
  <p class="side-note" id="side-note"></p>
  <button id="out" type="button">Sign out</button>
@@ -421,15 +422,23 @@ function carriedFrom(t,c){
  if(onDay(t,c,day)||!(day===c.today&&c.today>0&&!isDone(t,c)&&late(t,c)))return null;
  return t.once_week?t.due:D[t.day][0];
 }
+const WORD_TARGET=6;
+const wordSummaryText=c=>{
+ const dates=Array.from({length:WORD_TARGET},(_,i)=>dateOf(c,i));
+ const done=window.Word?.weekDone?.(dates)??0;
+ return "WORD: "+done+" done / "+(WORD_TARGET-done)+" left this week ("+WORD_TARGET+" total)";
+};
+window.wordRefresh=()=>{const n=$("word-summary");if(n)n.textContent=wordSummaryText(C)};
 function dash(c){
  const mine=shown(c,c.today),done=mine.filter(t=>isDone(t,c)).length;
  const p=el("progress");p.max=mine.length||1;p.value=done;p.ariaLabel="Today's progress";
  const chips=el("div","","chips");chips.append(...R[c.today].map(x=>el("span",x)));
  const q=el("button","+ Quick add task","p");q.type="button";q.onclick=openQuick;
+ const ws=el("small",wordSummaryText(c),"w-summary");ws.id="word-summary";
  const parts=D[c.today][1].split(":"),sub=parts.slice(1).join(":").trim();
  const kids=[el("small","Today · "+D[c.today][0]),el("h2",parts[0].trim())];
  if(sub)kids.push(el("p",sub));
- kids.push(chips,el("p",done+" of "+mine.length+" tasks done"),p,q);
+ kids.push(chips,el("p",done+" of "+mine.length+" tasks done"),p,ws,q);
  $("todaycard").replaceChildren(...kids);
  $("side-note").replaceChildren(el("b","Today · "+D[c.today][0]),el("br"),document.createTextNode(NOTE[c.today][0]),el("br"),el("small",NOTE[c.today][1]));
 }
