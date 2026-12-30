@@ -1,4 +1,4 @@
-﻿const CACHE = "planner-v6";
+﻿const CACHE = "planner-v7";
 const STATIC = u => u.origin === location.origin
   || ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com", "pkg.api.bible"].includes(u.hostname);
 
@@ -36,6 +36,7 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true })
     .then(windows => windows.length ? windows[0].focus() : clients.openWindow("./")));
 });
+
 
 
 

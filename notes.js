@@ -33,16 +33,15 @@
   head.append(title, add);
   const find = el("input");
   find.type = "search"; find.id = "n-search";
-  find.placeholder = "Search title, preacher, passage or tags…";
+  find.placeholder = "Search title, preacher, passage or tagsÔÇª";
   const ul = el("ul", "", "n-cards"); ul.id = "n-cards";
   list.append(head, find, ul);
 
   const ed = el("div", "", "n-view"); ed.id = "n-editor-view"; ed.hidden = true;
   const bar = el("div", "", "n-bar");
-  const back = el("button", "← Notes"); back.type = "button"; back.id = "n-back";
+  const back = el("button", "? Notes"); back.type = "button"; back.id = "n-back";
   const state = el("small", "", "n-state"); state.id = "n-state";
-  const topSave = el("button", "Save", "p"); topSave.type = "button"; topSave.id = "n-save-top";
-  bar.append(back, state, topSave);
+  bar.append(back, state);
   const form = el("form", "", "n-form"); form.id = "n-form";
   const t = el("label", "Sermon Title"); const tIn = el("input"); tIn.id = "n-title"; tIn.maxLength = 160; tIn.placeholder = "What is the message about?"; t.append(tIn);
   const row = el("div", "", "row2");
@@ -69,10 +68,10 @@
    ["H2", "formatBlock", "<H2>", "Heading 2"], ["H3", "formatBlock", "<H3>", "Heading 3"],
    ["B", "bold", null, "Bold"], ["I", "italic", null, "Italic"], ["U", "underline", null, "Underline"],
    ["S", "strikeThrough", null, "Strikethrough"],
-   ["•", "insertUnorderedList", null, "Bullet list"], ["1.", "insertOrderedList", null, "Numbered list"],
-   ["⬅", "justifyLeft", null, "Align left"], ["⬌", "justifyCenter", null, "Align center"], ["➡", "justifyRight", null, "Align right"],
-   ["❝", "formatBlock", "<BLOCKQUOTE>", "Quote"], ["─", "divider", null, "Divider"],
-   ["🖼", "image", null, "Insert image"], ["↶", "undo", null, "Undo"], ["↷", "redo", null, "Redo"]
+   ["?", "insertUnorderedList", null, "Bullet list"], ["1.", "insertOrderedList", null, "Numbered list"],
+   ["?", "justifyLeft", null, "Align left"], ["?", "justifyCenter", null, "Align center"], ["?", "justifyRight", null, "Align right"],
+   ["?", "formatBlock", "<BLOCKQUOTE>", "Quote"], ["?", "divider", null, "Divider"],
+   ["??", "image", null, "Insert image"], ["?", "undo", null, "Undo"], ["?", "redo", null, "Redo"]
   ];
   for (const [label, cmd, val, tip] of CMDS) {
    const b = el("button", label); b.type = "button"; b.title = tip; b.setAttribute("aria-label", tip);
@@ -80,29 +79,28 @@
    tools.append(b);
   }
   const hlWrap = el("span", "", "n-hl-wrap");
-  const hlBtn = el("button", "🖍"); hlBtn.type = "button"; hlBtn.title = "Highlight"; hlBtn.setAttribute("aria-label","Highlight"); hlBtn.id = "n-hl-btn";
+  const hlBtn = el("button", "??"); hlBtn.type = "button"; hlBtn.title = "Highlight"; hlBtn.setAttribute("aria-label","Highlight"); hlBtn.id = "n-hl-btn";
   const hlPal = el("span", "", "n-hl-pal"); hlPal.id = "n-hl-pal"; hlPal.hidden = true;
   const COLORS = ["#fff176","#a5f3a1","#7ee7f2","#ffb3c7","#ffcc80","#cdb4ff"];
   for (const c of COLORS) {
    const sw = el("button", ""); sw.type = "button"; sw.className = "n-swatch"; sw.style.background = c;
-   sw.dataset.color = c; sw.title = "Highlight " + c; sw.setAttribute("aria-label", "Highlight color");
+   sw.dataset.color = c; sw.title = "Highlight color"; sw.setAttribute("aria-label", "Highlight color");
    hlPal.append(sw);
   }
-  const none = el("button", "✕"); none.type = "button"; none.className = "n-swatch n-swatch-none"; none.dataset.color = "none"; none.title = "Remove highlight"; none.setAttribute("aria-label","Remove highlight");
+  const none = el("button", "?"); none.type = "button"; none.className = "n-swatch n-swatch-none"; none.dataset.color = "none"; none.title = "Remove highlight"; none.setAttribute("aria-label","Remove highlight");
   hlPal.append(none);
   hlWrap.append(hlBtn, hlPal);
   tools.insertBefore(hlWrap, tools.children[8] || null);
   const editor = el("div", "", "n-editor"); editor.id = "n-editor";
   editor.contentEditable = "true"; editor.setAttribute("role", "textbox"); editor.setAttribute("aria-multiline", "true");
   editor.setAttribute("aria-label", "Sermon notes");
-  editor.dataset.placeholder = "Write your sermon here… Type a reference like John 3:16 or Rom 8:28-30, then press Space or Enter to insert the NIV text.";
+  editor.dataset.placeholder = "Write your sermon hereÔÇª Type a reference like John 3:16 or Rom 8:28-30, then press Space or Enter to insert the NIV text.";
   const hint = el("small", "Tip: type a reference such as John 3:16, Rom 8:28-30 or 1 Cor 13 and press Space or Enter to insert the NIV text. Undo removes it.");
   const status = el("div", "", "n-status"); status.id = "n-status"; status.setAttribute("role", "status");
   const copy = el("small", "Scripture text is provided by API.Bible (NIV).", "n-copy"); copy.id = "n-copy";
   const bottom = el("div", "", "n-bottom");
-  const botSave = el("button", "Save note", "p"); botSave.type = "button"; botSave.id = "n-save-bottom";
-  const discard = el("button", "Cancel"); discard.type = "button"; discard.id = "n-cancel";
-  bottom.append(botSave, discard);
+  const botSave = el("button", "Save", "p"); botSave.type = "button"; botSave.id = "n-save-bottom";
+  bottom.append(botSave);
   const file = el("input"); file.type = "file"; file.id = "n-image"; file.accept = "image/*"; file.hidden = true;
   form.append(t, row, more, tools, editor, hint, status, copy, bottom, file);
   ed.append(bar, form);
@@ -112,7 +110,7 @@
  function setDirty(v) {
   dirty = !!v;
   const s = $("n-state");
-  if (s) s.textContent = dirty ? "● Unsaved changes" : "";
+  if (s) s.textContent = dirty ? "ÔùÅ Unsaved changes" : "";
  }
  function showView(which) {
   view = which;
@@ -159,7 +157,7 @@
   const html = undoStack[undoStack.length - 1];
   $("n-editor").innerHTML = html;
   resolveImages();
-  setDirty(true);
+  scheduleSave();
  }
  function redo() {
   if (!redoStack.length) return;
@@ -167,7 +165,7 @@
   undoStack.push(html);
   $("n-editor").innerHTML = html;
   resolveImages();
-  setDirty(true);
+  scheduleSave();
  }
  function placeEnd() {
   const ed = $("n-editor");
@@ -176,17 +174,38 @@
  }
  function command(cmd, val) {
   const ed = $("n-editor");
+  ed.focus();
   if (cmd === "undo") return undo();
   if (cmd === "redo") return redo();
   if (cmd === "divider") {
-   commit(); ed.focus();
+   commit();
    document.execCommand("insertHTML", false, "<hr><p><br></p>");
-   return setDirty(true);
+   return scheduleSave();
   }
   if (cmd === "image") return $("n-image").click();
-  commit(); ed.focus();
-  document.execCommand(cmd, false, val || null);
-  setDirty(true);
+  if (cmd === "hilite") {
+   commit();
+   try { document.execCommand("styleWithCSS", false, true); } catch (_) {}
+   if (val === "none") document.execCommand("removeFormat", false, null);
+   else document.execCommand("hiliteColor", false, val);
+   try { document.execCommand("styleWithCSS", false, false); } catch (_) {}
+   const pal = $("n-hl-pal"); if (pal) pal.hidden = true;
+   return scheduleSave();
+  }
+  commit();
+  try { document.execCommand("styleWithCSS", false, false); } catch (_) {}
+  if (cmd === "formatBlock") {
+   const tag = String(val || "<P>").replace(/[<>]/g, "").toUpperCase();
+   const sel = window.getSelection();
+   let node = sel && sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
+   let block = node;
+   while (block && block !== ed && !(/^(H1|H2|H3|P|BLOCKQUOTE|DIV|LI)$/).test(block.nodeName)) block = block.parentNode;
+   if (block && block.nodeName === tag) document.execCommand("formatBlock", false, "<P>");
+   else document.execCommand("formatBlock", false, "<" + tag + ">");
+  } else {
+   document.execCommand(cmd, false, val || null);
+  }
+  scheduleSave();
  }
  async function resolveImages() {
   if (!DB) return;
@@ -207,7 +226,7 @@
   if (!user) return say("Please sign in first.", true);
   const ext = (file.name.split(".").pop() || "png").replace(/[^a-z0-9]/gi, "").toLowerCase() || "png";
   const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
-  $("n-status").textContent = "Uploading image…";
+  $("n-status").textContent = "Uploading imageÔÇª";
   const { error } = await DB.storage.from(BUCKET).upload(path, file, { contentType: file.type });
   if (error) {
    $("n-status").textContent = "";
@@ -236,7 +255,7 @@
   const pre = r.cloneRange();
   pre.setStart(r.startContainer, 0);
   const line = pre.toString().split("\n").pop() || "";
-  const tail = line.slice(-90).trim();
+  const tail = line.slice(-90).replace(/[\u2013\u2014]/g, "-").trim();
   if (!tail) return "";
   // Support "John 3:16; Romans 5:8"
   if (tail.includes(";")) {
@@ -302,13 +321,15 @@
   if (verseBusy || !DB) return;
   const ref = candidateBeforeCaret(onEnter);
   if (!ref) return;
+  const sel0 = window.getSelection();
+  const range0 = (sel0 && sel0.rangeCount) ? sel0.getRangeAt(0).cloneRange() : null;
   verseBusy = true;
   const st = $("n-status");
   try {
    const refs = ref.replace(/[\u2013\u2014]/g, "-").split(";").map(x => x.trim()).filter(Boolean);
    const items = [], tokens = [];
    for (const r of refs) {
-    st.textContent = "Loading NIV text for " + r + "…";
+    st.textContent = "Loading NIV text for " + r + "ÔÇª";
     const { data, error } = await DB.functions.invoke("get-verse", { body: { reference: r } });
     if (error) {
      let msg = data?.error || "";
@@ -322,6 +343,7 @@
    }
    const ed = $("n-editor");
    ed.focus();
+   if (range0) { const sRestore = window.getSelection(); sRestore.removeAllRanges(); sRestore.addRange(range0); }
    commit(); // snapshot includes typed ref; undo will restore it
    removeTypedRef(ed, ref);
    // Insert after the current top-level block (typed reference removed).
@@ -347,7 +369,7 @@
    }
    if (window.fums && tokens.length) window.fums("trackView", tokens);
    st.textContent = "";
-   setDirty(true);
+   scheduleSave();
   } catch (e) {
    st.textContent = (navigator.onLine === false && !/not a valid|not enabled|Invalid/i.test(e.message))
     ? "You are offline. Connect to the internet to load NIV scripture."
@@ -372,6 +394,8 @@
  }
  function open(n) {
   fill(n);
+  dirty = false; clearTimeout(saveTimer);
+  const st = $("n-state"); if (st) st.textContent = n ? "Saved" : "";
   showView("editor");
   setTimeout(() => $("n-title").focus(), 0);
  }
@@ -395,19 +419,19 @@
   ul.replaceChildren(...(rows.length ? rows.map(n => {
    const li = el("li", "", "n-card");
    const main = el("div", "", "n-card-main");
-   main.append(el("b", n.title || "Untitled sermon"), el("small", [n.preacher || "No preacher", n.note_date || ""].filter(Boolean).join(" · ")));
+   main.append(el("b", n.title || "Untitled sermon"), el("small", [n.preacher || "No preacher", n.note_date || ""].filter(Boolean).join(" ┬À ")));
    if (n.main_passage) main.append(el("small", n.main_passage));
    const s = snippet(n.body);
    if (s) main.append(el("small", s, "n-snip"));
    const actions = el("div", "", "n-actions");
    const op = el("button", "Open", "n-open"); op.type = "button"; op.onclick = () => open(n);
-   const del = el("button", "✕", "del"); del.type = "button"; del.ariaLabel = "Delete " + (n.title || "note");
+   const del = el("button", "Ô£ò", "del"); del.type = "button"; del.ariaLabel = "Delete " + (n.title || "note");
    del.onclick = async () => {
     if (deleteArmed !== n.id) {
      deleteArmed = n.id; del.textContent = "?"; del.classList.add("armed");
      say("Tap ? again to delete.");
      clearTimeout(deleteTimer);
-     deleteTimer = setTimeout(() => { deleteArmed = null; del.textContent = "✕"; del.classList.remove("armed"); }, 3000);
+     deleteTimer = setTimeout(() => { deleteArmed = null; del.textContent = "Ô£ò"; del.classList.remove("armed"); }, 3000);
      return;
     }
     deleteArmed = null; clearTimeout(deleteTimer); del.disabled = true;
@@ -426,18 +450,27 @@
    return li;
   }) : [el("li", q ? "No notes match your search." : "No preaching notes yet. Tap + New note to start.", "empty")]));
  }
- async function save() {
+ let saveTimer = null, saving = false, queuedAuto = false;
+ function scheduleSave() {
+  clearTimeout(saveTimer);
+  dirty = true;
+  const st = $("n-state"); if (st) st.textContent = "? Unsaved changes";
+  saveTimer = setTimeout(() => save(true), 1200);
+ }
+ async function save(auto) {
   if (!DB) return;
-  const title = $("n-title").value.trim() || "Untitled sermon";
-  const btn = $("n-save-top");
-  btn.disabled = $("n-save-bottom").disabled = true;
-  $("n-status").textContent = "Saving…";
+  clearTimeout(saveTimer);
+  if (saving) { queuedAuto = queuedAuto || !!auto; return; }
+  saving = true;
+  const btn = $("n-save-bottom");
+  if (btn) btn.disabled = true;
+  $("n-status").textContent = "Saving?";
   try {
    stripDirtyImages();
    const body = clean($("n-editor").innerHTML);
    const { data: { user } } = await DB.auth.getUser();
    const row = {
-    title,
+    title: $("n-title").value.trim() || "Untitled sermon",
     preacher: $("n-preacher").value.trim() || null,
     note_date: $("n-date").value || todayISO(),
     series: $("n-series").value.trim() || null,
@@ -453,22 +486,30 @@
     : await DB.from("preaching_notes").insert(row).select().single();
    if (res.error) throw res.error;
    current = res.data;
-   $("n-title").value = current.title;
    resolveImages();
-   setDirty(false);
+   dirty = false;
+   const st = $("n-state"); if (st) st.textContent = "Saved";
    $("n-status").textContent = "";
-   say("Note saved.");
+   if (!auto) say("Note saved.");
    await load();
   } catch (e) {
    $("n-status").textContent = "";
-   say(e.message, true);
+   const st = $("n-state"); if (st) st.textContent = "? Unsaved changes";
+   dirty = true;
+   if (!auto) say(e.message, true);
+   else $("n-status").textContent = "Could not auto-save: " + (e.message || "check connection");
   } finally {
-   btn.disabled = $("n-save-bottom").disabled = false;
+   saving = false;
+   if (btn) btn.disabled = false;
+   if (queuedAuto) { queuedAuto = false; scheduleSave(); }
   }
  }
- function back() {
-  if (!canLeave()) return;
-  setDirty(false);
+ async function back() {
+  clearTimeout(saveTimer);
+  if (dirty) { await save(true); }
+  if (dirty) { if (!confirm("Could not save changes yet. Leave anyway?")) return; }
+  dirty = false;
+  const st = $("n-state"); if (st) st.textContent = "";
   showView("list");
   renderList();
  }
@@ -477,7 +518,7 @@
   current = null;
   fill(null);
   dirty = false;
-  const st=$("n-state"); if(st) st.textContent="";
+  const st = $("n-state"); if (st) st.textContent = "";
   showView("list");
  }
 
@@ -487,14 +528,19 @@
   $("n-new").onclick = () => { if (canLeave()) open(null); };
   $("n-search").oninput = e => { search = e.target.value; renderList(); };
   $("n-back").onclick = back;
-  $("n-cancel").onclick = back;
-  $("n-save-top").onclick = save;
-  $("n-save-bottom").onclick = save;
-  $("n-form").onsubmit = e => { e.preventDefault(); save(); };
-  $("n-tools").onclick = e => {
-   const b = e.target.closest("button[data-cmd]");
-   if (b) command(b.dataset.cmd, b.dataset.val);
+  $("n-save-bottom").onclick = () => save(false);
+  $("n-form").onsubmit = e => { e.preventDefault(); save(false); };
+  $("n-tools").onmousedown = e => {
+   if (e.target.closest("button")) e.preventDefault();
   };
+  $("n-tools").onclick = e => {
+   const sw = e.target.closest(".n-swatch");
+   if (sw) { command("hilite", sw.dataset.color); return; }
+   if (e.target.closest("#n-hl-btn")) { const pal = $("n-hl-pal"); if (pal) pal.hidden = !pal.hidden; return; }
+   const b = e.target.closest("button[data-cmd]");
+   if (b) { const pal = $("n-hl-pal"); if (pal) pal.hidden = true; command(b.dataset.cmd, b.dataset.val); }
+  };
+  document.addEventListener("click", e => { const pal = $("n-hl-pal"); if (pal && !e.target.closest(".n-hl-wrap")) pal.hidden = true; });
   $("n-image").onchange = e => {
    const f = e.target.files?.[0];
    e.target.value = "";
@@ -504,7 +550,7 @@
   ed.addEventListener("beforeinput", e => {
    if (performance.now() - lastTypeCommit > 900) commit();
   });
-  ed.addEventListener("input", () => setDirty(true));
+  ed.addEventListener("input", () => scheduleSave());
   ed.addEventListener("keydown", e => {
    const mod = e.ctrlKey || e.metaKey;
    if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
@@ -519,7 +565,7 @@
    }
   });
   for (const id of ["n-title", "n-preacher", "n-date", "n-series", "n-passage", "n-location", "n-tags"]) {
-   $(id).oninput = () => setDirty(true);
+   $(id).oninput = () => scheduleSave();
   }
   window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
   if (window.fums) {
