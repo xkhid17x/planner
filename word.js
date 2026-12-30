@@ -223,9 +223,7 @@
       const main = el("div", "", "n-card-main");
       main.append(el("b", e.reference ? "WORD · " + e.reference : "WORD of the Day"), el("small", e.dev_date || ""));
       if (e.verse_text) {
-        const vs = el("small", snippet(e.verse_text), "w-card-verse");
-        main.append(vs);
-        enableDragScroll(vs);
+        main.append(el("small", snippet(e.verse_text), "w-card-verse"));
       }
       const actions = el("div", "", "n-actions");
       const op = el("button", "Open", "n-open"); op.type = "button"; op.onclick = () => open(e);
