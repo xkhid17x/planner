@@ -283,9 +283,9 @@
    st.textContent = "";
    setDirty(true);
   } catch (e) {
-   st.textContent = /not a valid|Invalid/i.test(e.message)
-    ? `"${ref}" is not a valid Bible reference.`
-    : (navigator.onLine === false ? "You are offline. Connect to the internet to load NIV scripture." : (e.message || "Could not load scripture right now."));
+   st.textContent = (navigator.onLine === false && !/not a valid|not enabled|Invalid/i.test(e.message))
+    ? "You are offline. Connect to the internet to load NIV scripture."
+    : (e.message || "Could not load scripture right now.");
   } finally {
    verseBusy = false;
   }
