@@ -212,6 +212,26 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
 .n-bottom{display:flex;gap:.6rem;border-top:1px solid var(--line);padding-top:.8rem}
 .n-bottom button.p{flex:1}
 @media(min-width:900px){#notes{max-width:56rem;margin:0 auto;width:100%}}
+/* WORD */
+.w-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.w-bar input[type=date]{width:auto;min-width:10.5rem;flex:1;min-height:40px}
+.w-bar .w-nav{width:40px;min-height:40px;padding:.25rem;flex:none;font-weight:700}
+.w-bar #w-today{width:auto;flex:none;min-height:40px;padding:.35rem .8rem}
+.w-bar .n-state{margin-left:auto}
+.w-history{margin-bottom:1rem;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:.55rem .85rem}
+.w-history summary{cursor:pointer;font-size:.86rem;font-weight:700;color:var(--teal)}
+.w-history[open] summary{margin-bottom:.6rem}
+.w-history-list{display:flex;flex-wrap:wrap;gap:6px}
+.w-chip{width:auto;min-height:34px;padding:.25rem .7rem;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:.8rem;font-weight:600;color:var(--ink)}
+.w-section{display:grid;gap:.45rem}
+.w-section h2{margin:0}
+.w-section textarea{min-height:7rem}
+.w-ref-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.w-ref-actions button{width:auto;min-height:38px;padding:.3rem .8rem;font-size:.85rem;font-weight:600}
+.w-verse-box{margin-top:.3rem}
+.w-bottom{display:flex;gap:.6rem;border-top:1px solid var(--line);padding-top:.8rem}
+.w-bottom button.p{flex:1}
+@media(min-width:900px){#word{max-width:56rem;margin:0 auto;width:100%}}
 </style>
 </head>
 <body>
@@ -221,6 +241,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
   <button id="t-home" class="on" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></button>
   <button id="t-plan" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg><span>Planner</span></button>
   <button id="t-notes" type="button"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg><span>Notes</span></button>
+  <button id="t-word" type="button"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2z"/></svg><span>WORD</span></button>
  </nav>
  <p class="side-note" id="side-note"></p>
  <button id="out" type="button">Sign out</button>
@@ -263,7 +284,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
       <label>Date<input id="date" type="date" required></label>
       <div class="field"><span>Remind me at (optional)</span>
        <div class="picker" id="time-picker">
-        <button type="button" id="time-toggle" class="picker-btn" aria-expanded="false" aria-haspopup="dialog"><span id="time-label">No reminder</span><span class="chev">?</span></button>
+        <button type="button" id="time-toggle" class="picker-btn" aria-expanded="false" aria-haspopup="dialog"><span id="time-label">No reminder</span><span class="chev">▾</span></button>
         <div class="picker-panel" id="time-panel" hidden>
          <div class="presets" id="time-presets"></div>
          <div class="picker-custom"><select id="th" aria-label="Hour"></select><span>:</span><select id="tm" aria-label="Minute"></select><select id="tap" aria-label="AM or PM"><option>AM</option><option>PM</option></select></div>
@@ -284,6 +305,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
    </div>
   </div>
   <div id="notes" hidden></div>
+  <div id="word" hidden></div>
  </div>
  <dialog id="done-dialog" aria-label="How was it done?">
   <h2>How was it done?</h2>
@@ -321,7 +343,7 @@ const NOTE=[
  ["Bible Study / Visitation.","“Shepherd the flock of God that is among you.” 1 Peter 5:2"],
  ["Admin / Church Maintenance.","“Whatever you do, work at it with all your heart.” Colossians 3:23"],
  ["Ministry & Prep.","“Let everything be done decently and in order.” 1 Corinthians 14:40"],
- ["Church Services.","“I was glad when they said to me, “ÿLet us go into the house of the Lord.’” Psalm 122:1"]];
+ ["Church Services.","“I was glad when they said to me, ‘Let us go into the house of the Lord.’” Psalm 122:1"]];
 const COL=["#0f766e","#0369a1","#0e7490","#15803d","#4d7c0f","#a16207","#b45309"];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -375,11 +397,15 @@ const tab=async n=>{
   if(window.Notes.isDirty?.()) await window.Notes.flushSave?.();
   if(!window.Notes.canLeave())return;
  }
- for(const k of ["home","plan","notes"]){$(k).hidden=k!=n;$("t-"+k).className=k==n?"on":""}
+ if(n!=="word"&&!$("word").hidden&&window.Word){
+  if(window.Word.isDirty?.()) await window.Word.flushSave?.();
+  if(!window.Word.canLeave())return;
+ }
+ for(const k of ["home","plan","notes","word"]){$(k).hidden=k!=n;$("t-"+k).className=k==n?"on":""}
  if(n==="notes"&&window.Notes)window.Notes.openList();
  scrollTo(0,0);
 };
-$("t-home").onclick=()=>tab("home");$("t-plan").onclick=()=>tab("plan");$("t-notes").onclick=()=>tab("notes");
+$("t-home").onclick=()=>tab("home");$("t-plan").onclick=()=>tab("plan");$("t-notes").onclick=()=>tab("notes");$("t-word").onclick=()=>tab("word");
 
 const isDone=(t,c)=>t.once_week?!!t.done_week:t.done_week==c.week;
 const onDay=(t,c,d)=>t.once_week?t.due==dateOf(c,d):t.day==d&&(!t.due||t.due<=dateOf(c,d));
@@ -469,7 +495,7 @@ function item(t,allowCarry=true){
  body.append(el("div",t.title,"task-title"));
  if(t.note)body.append(el("small",t.note,"note"));
  if(isDone(t,C)&&t.done_note){
-  const dn=el("small","? "+t.done_note,"done-note");
+  const dn=el("small","✓ "+t.done_note,"done-note");
   dn.title="Tap to edit your note";
   dn.onclick=e=>{e.stopPropagation();openDone(t,box)};
   body.append(dn);
@@ -519,13 +545,17 @@ async function start(){
   }
  }catch(e){say(e.message,true)}
  window.Notes?.init();
+ window.Word?.init();
 }
 $("auth").onsubmit=async e=>{e.preventDefault();try{ok(await DB.auth.signInWithPassword({email:$("email").value,password:$("pw").value}));location.reload()}catch(err){say(err.message,true)}};
 $("up").onclick=async()=>{if(!$("auth").reportValidity())return;try{const d=ok(await DB.auth.signUp({email:$("email").value,password:$("pw").value}));d.session?location.reload():say("Check your email, then sign in.")}catch(err){say(err.message,true)}};
 const signOut=async()=>{
  if(window.Notes?.isDirty?.()) await window.Notes.flushSave?.();
  if(!window.Notes?.canLeave())return;
+ if(window.Word?.isDirty?.()) await window.Word.flushSave?.();
+ if(!window.Word?.canLeave())return;
  window.Notes?.reset();
+ window.Word?.reset();
  try{
   const reg=await navigator.serviceWorker?.getRegistration();
   const s=reg&&await reg.pushManager.getSubscription();
@@ -574,7 +604,9 @@ setInterval(tick,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
+<script src="verse.js"></script>
 <script src="notes.js"></script>
+<script src="word.js"></script>
 <script>start();</script>
 </body>
 </html>
