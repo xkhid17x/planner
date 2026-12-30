@@ -214,7 +214,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
 </head>
 <body>
 <aside id="sidebar">
- <div class="brand"><span class="logo">Ô£ª</span><div><b>Weekly Ministry</b><small>Planner</small></div></div>
+ <div class="brand"><span class="logo">??</span><div><b>Weekly Ministry</b><small>Planner</small></div></div>
  <nav id="tabs" aria-label="Main menu">
   <button id="t-home" class="on" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></button>
   <button id="t-plan" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg><span>Planner</span></button>
@@ -237,7 +237,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
   <div id="home">
    <section class="hero" id="todaycard"></section>
    <section><h2>Principles</h2><div class="grid" id="principles"></div></section>
-   <section><h3>One important rule</h3><p>Monday is Sabbath. Protect it. Place anything not urgent on the proper day, so it does not take your Sabbath or study time.</p><small>ÔÇ£Be still, and know that I am God.ÔÇØ Psalm 46:10</small></section>
+   <section><h3>One important rule</h3><p>Monday is Sabbath. Protect it. Place anything not urgent on the proper day, so it does not take your Sabbath or study time.</p><small>“Be still, and know that I am God.” Psalm 46:10</small></section>
   </div>
   <div id="plan" hidden>
    <nav id="days" aria-label="Days of the week"></nav>
@@ -247,7 +247,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
     <ul id="list"></ul>
     <div id="add-slot"><form id="add">
      <label>Task<input id="task" required maxlength="120" placeholder="What needs to be done?"></label>
-     <label>Note<textarea id="note" maxlength="1000" placeholder="Details, people, verses, linksÔÇª"></textarea></label>
+     <label>Note<textarea id="note" maxlength="1000" placeholder="Details, people, verses, links…"></textarea></label>
      <div class="field"><span>Priority</span>
       <div class="prios" id="prios" role="radiogroup" aria-label="Priority">
        <button type="button" data-p="urgent">Urgent</button>
@@ -261,7 +261,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
       <label>Date<input id="date" type="date" required></label>
       <div class="field"><span>Remind me at (optional)</span>
        <div class="picker" id="time-picker">
-        <button type="button" id="time-toggle" class="picker-btn" aria-expanded="false" aria-haspopup="dialog"><span id="time-label">No reminder</span><span class="chev">Ôû¥</span></button>
+        <button type="button" id="time-toggle" class="picker-btn" aria-expanded="false" aria-haspopup="dialog"><span id="time-label">No reminder</span><span class="chev">?</span></button>
         <div class="picker-panel" id="time-panel" hidden>
          <div class="presets" id="time-presets"></div>
          <div class="picker-custom"><select id="th" aria-label="Hour"></select><span>:</span><select id="tm" aria-label="Minute"></select><select id="tap" aria-label="AM or PM"><option>AM</option><option>PM</option></select></div>
@@ -286,7 +286,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
  <dialog id="done-dialog" aria-label="How was it done?">
   <h2>How was it done?</h2>
   <small id="done-task-title"></small>
-  <textarea id="done-text" maxlength="1000" placeholder="Write what you did so you donÔÇÖt forgetÔÇª"></textarea>
+  <textarea id="done-text" maxlength="1000" placeholder="Write what you did so you don’t forget…"></textarea>
   <div class="btns"><button id="done-cancel" type="button">Cancel</button><button id="done-save" class="p" type="button">Save</button></div>
  </dialog>
  <dialog id="quick-dialog" aria-label="Quick add task">
@@ -313,13 +313,13 @@ const D=[
  ["Sunday","Church Services",["Church Services","Preaching / Teaching","Pastoral Ministry","Connect with People","Capture Follow-up Items"]]];
 const PR=[["Seek God first","Deepen your relationship with God daily."],["Prepare faithfully","Study, prepare and handle the Word with diligence."],["Love & shepherd people","Invest in people through discipleship and care."],["Be faithful in the tasks","Manage responsibilities well and finish what you start."],["Serve with joy","Serve the church and others with gladness and humility."]];
 const NOTE=[
- ["Monday is Sabbath. Protect it.","ÔÇ£Be still, and know that I am God.ÔÇØ Psalm 46:10"],
- ["Personal Study / Sermon Prep.","ÔÇ£Do your best to present yourself to God as one approved.ÔÇØ 2 Timothy 2:15"],
- ["Ministry.","ÔÇ£As the Father has sent me, I am sending you.ÔÇØ John 20:21"],
- ["Bible Study / Visitation.","ÔÇ£Shepherd the flock of God that is among you.ÔÇØ 1 Peter 5:2"],
- ["Admin / Church Maintenance.","ÔÇ£Whatever you do, work at it with all your heart.ÔÇØ Colossians 3:23"],
- ["Ministry & Prep.","ÔÇ£Let everything be done decently and in order.ÔÇØ 1 Corinthians 14:40"],
- ["Church Services.","ÔÇ£I was glad when they said to me, ÔÇÿLet us go into the house of the Lord.ÔÇÖÔÇØ Psalm 122:1"]];
+ ["Monday is Sabbath. Protect it.","“Be still, and know that I am God.” Psalm 46:10"],
+ ["Personal Study / Sermon Prep.","“Do your best to present yourself to God as one approved.” 2 Timothy 2:15"],
+ ["Ministry.","“As the Father has sent me, I am sending you.” John 20:21"],
+ ["Bible Study / Visitation.","“Shepherd the flock of God that is among you.” 1 Peter 5:2"],
+ ["Admin / Church Maintenance.","“Whatever you do, work at it with all your heart.” Colossians 3:23"],
+ ["Ministry & Prep.","“Let everything be done decently and in order.” 1 Corinthians 14:40"],
+ ["Church Services.","“I was glad when they said to me, “ÿLet us go into the house of the Lord.’” Psalm 122:1"]];
 const COL=["#0f766e","#0369a1","#0e7490","#15803d","#4d7c0f","#a16207","#b45309"];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -394,11 +394,11 @@ function dash(c){
  const chips=el("div","","chips");chips.append(...R[c.today].map(x=>el("span",x)));
  const q=el("button","+ Quick add task","p");q.type="button";q.onclick=openQuick;
  const parts=D[c.today][1].split(":"),sub=parts.slice(1).join(":").trim();
- const kids=[el("small","Today ┬À "+D[c.today][0]),el("h2",parts[0].trim())];
+ const kids=[el("small","Today · "+D[c.today][0]),el("h2",parts[0].trim())];
  if(sub)kids.push(el("p",sub));
  kids.push(chips,el("p",done+" of "+mine.length+" tasks done"),p,q);
  $("todaycard").replaceChildren(...kids);
- $("side-note").replaceChildren(el("b","Today ┬À "+D[c.today][0]),el("br"),document.createTextNode(NOTE[c.today][0]),el("br"),el("small",NOTE[c.today][1]));
+ $("side-note").replaceChildren(el("b","Today · "+D[c.today][0]),el("br"),document.createTextNode(NOTE[c.today][0]),el("br"),el("small",NOTE[c.today][1]));
 }
 const R=D.map(d=>d[2]);
 function render(){
@@ -455,7 +455,7 @@ $("done-save").onclick=async()=>{
  }catch(e){say(e.message,true)}
 };
 function item(t,allowCarry=true){
- const li=el("li"),box=el("input"),body=el("div","","task-body"),x=el("button","Ô£ò","del");
+ const li=el("li"),box=el("input"),body=el("div","","task-body"),x=el("button","✕","del");
  box.type="checkbox";box.checked=isDone(t,C);box.ariaLabel="Done: "+t.title;
  box.onchange=async()=>{
   if(box.checked)return openDone(t,box);
@@ -467,7 +467,7 @@ function item(t,allowCarry=true){
  body.append(el("div",t.title,"task-title"));
  if(t.note)body.append(el("small",t.note,"note"));
  if(isDone(t,C)&&t.done_note){
-  const dn=el("small","Ô£ô "+t.done_note,"done-note");
+  const dn=el("small","? "+t.done_note,"done-note");
   dn.title="Tap to edit your note";
   dn.onclick=e=>{e.stopPropagation();openDone(t,box)};
   body.append(dn);
@@ -475,7 +475,7 @@ function item(t,allowCarry=true){
  const meta=el("div","","meta");
  const p=PRIOS.includes(t.priority)?t.priority:"medium";
  meta.append(el("span",PLABEL[p],"badge p-"+p));
- if(t.remind_at)meta.append(el("span","­ƒöö "+t.remind_at.slice(0,5),"badge"));
+ if(t.remind_at)meta.append(el("span","🔔 "+t.remind_at.slice(0,5),"badge"));
  if(t.once_week)meta.append(el("span",t.due,"badge"));
  const from=allowCarry?carriedFrom(t,C):null;
  if(from)meta.append(el("span","Carried from "+from,"badge carry"));
@@ -484,7 +484,7 @@ function item(t,allowCarry=true){
  body.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();edit(t)}};
  x.ariaLabel="Delete "+t.title;let armed=false,timer=null;
  x.onclick=async()=>{
-  if(!armed){armed=true;x.textContent="?";x.classList.add("armed");say("Tap ? again to delete.");timer=setTimeout(()=>{armed=false;x.textContent="Ô£ò";x.classList.remove("armed")},3000);return}
+  if(!armed){armed=true;x.textContent="?";x.classList.add("armed");say("Tap ? again to delete.");timer=setTimeout(()=>{armed=false;x.textContent="✕";x.classList.remove("armed")},3000);return}
   clearTimeout(timer);
   try{ok(await DB.from("tasks").delete().eq("id",t.id));say("Deleted.");await load()}
   catch(e){say(e.message,true)}
@@ -497,7 +497,7 @@ async function review(){
  reviewDay=key;
  let r={};
  try{r=ok(await DB.from("reflections").select().eq("day",key).maybeSingle())||{}}catch(e){say(e.message,true)}
- $("review").replaceChildren(el("h2","Today's reflection"),el("small",D[day??c.today][0]+" ┬À "+key));
+ $("review").replaceChildren(el("h2","Today's reflection"),el("small",D[day??c.today][0]+" · "+key));
  [["well","What went well today?"],["improve","What needs to improve?"],["actions","Action steps?"],["notes","Notes / reminders"]].forEach(([k,q])=>{
   const l=el("label"),a=el("textarea");l.append(document.createTextNode(q),a);a.value=r[k]||"";
   a.onchange=async()=>{try{ok(await DB.from("reflections").upsert({day:key,[k]:a.value},{onConflict:"user_id,day"}));say("Reflection saved.")}catch(e){say(e.message,true)}};
