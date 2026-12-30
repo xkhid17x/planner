@@ -255,7 +255,11 @@
    for (const r of refs) {
     st.textContent = "Loading NIV text for " + r + "…";
     const { data, error } = await DB.functions.invoke("get-verse", { body: { reference: r } });
-    if (error) throw new Error("Could not reach the verse service. Check your connection and try again.");
+    if (error) {
+     let msg = data?.error || "";
+     if (!msg) { try { msg = (await error.context?.json())?.error || ""; } catch (_) {} }
+     throw new Error(msg || (navigator.onLine === false ? "You are offline. Connect to the internet to load NIV scripture." : "Could not reach the verse service. Check your connection and try again."));
+    }
     if (!data || !data.content) throw new Error(data?.error || "No scripture text returned.");
     items.push(data);
     if (data.fumsToken) tokens.push(data.fumsToken);
