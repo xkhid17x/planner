@@ -94,7 +94,7 @@
     saveTimer = setTimeout(() => save(true), 1200);
   }
   async function save(auto) {
-    if (!window.DB) return;
+    if (!DB) return;
     clearTimeout(saveTimer);
     if (saving) { queuedAuto = queuedAuto || !!auto; return; }
     saving = true;
@@ -102,7 +102,7 @@
     if (btn) btn.disabled = true;
     const st = $("w-state"); if (st) st.textContent = "Saving…";
     try {
-      const { data: { user } } = await window.DB.auth.getUser();
+      const { data: { user } } = await DB.auth.getUser();
       if (!user) throw new Error("Please sign in first.");
       const refVal = $("w-ref").value.trim();
       const row = {
@@ -118,10 +118,10 @@
       };
       const hasContent = !!(row.reference || row.verse_text || row.observation || row.reflection || row.prayer);
       if (!hasContent) {
-        if (current?.id) ok(await window.DB.from("word_devotionals").delete().eq("id", current.id));
+        if (current?.id) ok(await DB.from("word_devotionals").delete().eq("id", current.id));
         current = null;
       } else {
-        const res = await window.DB.from("word_devotionals").upsert(row, { onConflict: "user_id,dev_date" }).select().single();
+        const res = await DB.from("word_devotionals").upsert(row, { onConflict: "user_id,dev_date" }).select().single();
         if (res.error) throw res.error;
         current = res.data;
       }
@@ -208,8 +208,8 @@
     renderHistory();
   }
   async function load() {
-    if (!window.DB) return;
-    const { data, error } = await window.DB.from("word_devotionals").select().order("dev_date", { ascending: false });
+    if (!DB) return;
+    const { data, error } = await DB.from("word_devotionals").select().order("dev_date", { ascending: false });
     if (error) return say(error.message, true);
     entries = data || [];
     renderHistory();
@@ -266,7 +266,7 @@
     for (const id of ["w-observation", "w-reflection", "w-prayer"]) $(id).oninput = () => scheduleSave();
     window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
     if (window.fums) {
-      window.DB?.auth.getUser().then(({ data }) => {
+      DB?.auth.getUser().then(({ data }) => {
         if (data?.user) window.fums("config", { userId: data.user.id });
       });
     }

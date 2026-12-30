@@ -105,12 +105,12 @@
   }
 
   async function fetchRefs(input, statusEl) {
-    if (!window.DB) throw new Error("Please sign in first.");
+    if (!DB) throw new Error("Please sign in first.");
     const refs = String(input || "").replace(/[\u2013\u2014]/g, "-").split(";").map(x => x.trim()).filter(Boolean);
     const items = [], tokens = [];
     for (const r of refs) {
       if (statusEl) statusEl.textContent = "Loading NIV text for " + r + "\u2026";
-      const { data, error } = await window.DB.functions.invoke("get-verse", { body: { reference: r } });
+      const { data, error } = await DB.functions.invoke("get-verse", { body: { reference: r } });
       if (error) {
         let msg = data?.error || "";
         if (!msg) { try { msg = (await error.context?.json())?.error || ""; } catch (_) {} }
@@ -129,7 +129,7 @@
   // Editor mode (Preaching Notes): detect reference before caret, remove it, insert verse block(s).
   async function autoVerse(opts) {
     const { editor, statusEl, commit, onChange, onEnter } = opts || {};
-    if (busy || !window.DB || !editor) return false;
+    if (busy || !DB || !editor) return false;
     const ref = candidateBeforeCaret(editor, !!onEnter);
     if (!ref) return false;
     const sel0 = window.getSelection();
