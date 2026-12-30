@@ -140,6 +140,11 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
 #toast.show{opacity:1;transform:none}
 #toast.err{background:#a42b1a;color:#fff}
 
+@media(max-width:699px){
+ #tabs button{gap:.35rem;padding:.65rem .25rem;font-size:.8rem}
+ #tabs button svg{width:18px;height:18px}
+ #tabs button span{white-space:nowrap}
+}
 @media(min-width:700px){
  #home{grid-template-columns:1fr 1fr}
  #home>:first-child{grid-column:1/-1}
