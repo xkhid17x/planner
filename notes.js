@@ -39,7 +39,7 @@
 
   const ed = el("div", "", "n-view"); ed.id = "n-editor-view"; ed.hidden = true;
   const bar = el("div", "", "n-bar");
-  const back = el("button", "? Notes"); back.type = "button"; back.id = "n-back";
+  const back = el("button", "← Notes"); back.type = "button"; back.id = "n-back";
   const state = el("small", "", "n-state"); state.id = "n-state";
   bar.append(back, state);
   const form = el("form", "", "n-form"); form.id = "n-form";
