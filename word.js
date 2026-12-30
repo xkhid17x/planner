@@ -66,6 +66,37 @@
     bottom.append(save);
 
     root.append(bar, hist, w, obs, refl, pray, bottom);
+    enableDragScroll(box);
+    enableDragScroll(obsIn, true);
+    enableDragScroll(reflIn, true);
+    enableDragScroll(prayIn, true);
+  }
+
+  // Touch uses native pan-y scrolling; mouse can drag-scroll long text without selecting it.
+  function enableDragScroll(node, editable) {
+    let active = false, startY = 0, startScroll = 0, moved = false, onMove = null, onUp = null;
+    node.addEventListener("pointerdown", e => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || node.scrollHeight <= node.clientHeight) return;
+      active = true; moved = false; startY = e.clientY; startScroll = node.scrollTop;
+      onMove = ev => {
+        if (!active) return;
+        const dy = ev.clientY - startY;
+        if (!moved && Math.abs(dy) > 6) { moved = true; node.classList.add("dragging"); }
+        if (moved) { node.scrollTop = startScroll - dy; ev.preventDefault(); }
+      };
+      onUp = () => {
+        active = false;
+        node.classList.remove("dragging");
+        if (!moved && editable) node.focus();
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    });
+    node.addEventListener("selectstart", e => { if (active && moved) e.preventDefault(); });
   }
 
   function setDirty(v) {
