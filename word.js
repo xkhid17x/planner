@@ -100,6 +100,7 @@
     saving = true;
     const btn = $("w-save");
     if (btn) btn.disabled = true;
+    const st = $("w-state"); if (st) st.textContent = "Saving…";
     try {
       const { data: { user } } = await window.DB.auth.getUser();
       if (!user) throw new Error("Please sign in first.");
