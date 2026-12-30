@@ -41,7 +41,8 @@
   const bar = el("div", "", "n-bar");
   const back = el("button", "← Notes"); back.type = "button"; back.id = "n-back";
   const state = el("small", "", "n-state"); state.id = "n-state";
-  bar.append(back, state);
+  const pdf = el("button", "Export PDF"); pdf.type = "button"; pdf.id = "n-pdf";
+  bar.append(back, state, pdf);
   const form = el("form", "", "n-form"); form.id = "n-form";
   const t = el("label", "Sermon Title"); const tIn = el("input"); tIn.id = "n-title"; tIn.maxLength = 160; tIn.placeholder = "What is the message about?"; t.append(tIn);
   const row = el("div", "", "row2");
@@ -382,6 +383,27 @@
   showView("list");
   renderList();
  }
+ function exportPDF() {
+  const title = $("n-title").value.trim() || "Untitled sermon";
+  const d = $("n-date").value || todayISO();
+  const meta = [
+   $("n-preacher").value.trim(),
+   d,
+   $("n-series").value.trim() ? "Series: " + $("n-series").value.trim() : "",
+   $("n-passage").value.trim() ? "Main passage: " + $("n-passage").value.trim() : "",
+   $("n-location").value.trim() ? "Location: " + $("n-location").value.trim() : "",
+   $("n-tags").value.trim() ? "Tags: " + $("n-tags").value.trim() : ""
+  ];
+  const body = $("n-editor").cloneNode(true);
+  body.removeAttribute("id"); body.removeAttribute("class");
+  body.removeAttribute("contenteditable"); body.removeAttribute("role"); body.removeAttribute("aria-label");
+  for (const img of body.querySelectorAll("img")) {
+   const src = img.getAttribute("src") || "";
+   if (img.hasAttribute("data-path") && !src) img.remove();
+  }
+  say("In the print screen, choose \"Save as PDF\".");
+  window.ExportPDF.print({ title, meta, body, citation: true, filename: "Preaching Note - " + title + " - " + d });
+ }
  function reset() {
   clearTimeout(saveTimer);
   current = null;
@@ -397,6 +419,7 @@
   $("n-new").onclick = () => { if (canLeave()) open(null); };
   $("n-search").oninput = e => { search = e.target.value; renderList(); };
   $("n-back").onclick = back;
+  $("n-pdf").onclick = exportPDF;
   $("n-save-bottom").onclick = () => save(false);
   $("n-form").onsubmit = e => { e.preventDefault(); save(false); };
   $("n-tools").onmousedown = e => {

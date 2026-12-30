@@ -55,7 +55,8 @@
     const bar = el("div", "", "n-bar");
     const back = el("button", "← WORD"); back.type = "button"; back.id = "w-back";
     const state = el("small", "", "n-state"); state.id = "w-state";
-    bar.append(back, state);
+    const pdf = el("button", "Export PDF"); pdf.type = "button"; pdf.id = "w-pdf";
+    bar.append(back, state, pdf);
 
     const form = el("form", "", "n-form"); form.id = "w-form";
     const dateLabel = el("label", "Date");
@@ -302,6 +303,26 @@
     const wanted = new Set(dates || []);
     return entries.filter(e => wanted.has(e.dev_date) && !!(e.reference || e.verse_text || e.observation || e.reflection || e.prayer)).length;
   }
+  function exportPDF() {
+    const ref = $("w-ref").value.trim();
+    const d = $("w-date").value || dateKey || todayISO();
+    const title = ref ? "WORD · " + ref : "WORD of the Day";
+    const sections = [];
+    if (!$("w-verse-box").hidden) {
+      const v = $("w-verse-box").cloneNode(true);
+      v.hidden = false; v.removeAttribute("id"); v.removeAttribute("class");
+      sections.push({ heading: "Word of the Day", node: v });
+    }
+    for (const [heading, id] of [["Observation", "w-observation"], ["Reflection", "w-reflection"], ["Drop a Prayer", "w-prayer"]]) {
+      const t = $(id).value.trim();
+      if (t) sections.push({ heading, text: t });
+    }
+    say("In the print screen, choose \"Save as PDF\".");
+    window.ExportPDF.print({
+      title, meta: [d], sections, citation: true,
+      filename: "WORD - " + d + (ref ? " - " + ref : "")
+    });
+  }
   function reset() {
     clearTimeout(saveTimer);
     clearTimeout(fetchTimer);
@@ -323,6 +344,7 @@
     };
     $("w-search").oninput = e => { search = e.target.value; renderList(); };
     $("w-back").onclick = back;
+    $("w-pdf").onclick = exportPDF;
     $("w-save").onclick = () => save(false);
     $("w-form").onsubmit = e => { e.preventDefault(); save(false); };
     $("w-date").onchange = async e => {

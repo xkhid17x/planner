@@ -227,6 +227,29 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
 .w-card-verse{display:block;white-space:pre-line;color:var(--mut);font-size:.8rem}
 .w-section textarea.dragging,.w-verse-box.dragging{cursor:grabbing;user-select:none}
 @media(min-width:900px){#word{max-width:56rem;margin:0 auto;width:100%}}
+@media(max-width:440px){.n-bar{flex-wrap:wrap}}
+/* PDF export */
+#pdf-sheet{display:none}
+@media print{
+ @page{size:A4;margin:14mm}
+ html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important;overflow:visible!important;height:auto!important}
+ body>*:not(#pdf-sheet){display:none!important}
+ #pdf-sheet{display:block!important;color:#111;font:11pt/1.6 "Plus Jakarta Sans",system-ui,sans-serif;width:100%;max-width:none;margin:0;padding:0}
+ #pdf-sheet .pdf-brand{font-size:9pt;font-weight:700;color:#0f6b63;text-transform:uppercase;letter-spacing:.06em;margin:0 0 .4rem}
+ #pdf-sheet h1{font-size:20pt;margin:0 0 .35rem;line-height:1.25;color:#111}
+ #pdf-sheet .pdf-meta{font-size:9.5pt;color:#444;margin:0 0 1rem;padding-bottom:.7rem;border-bottom:1px solid #ccc}
+ #pdf-sheet .pdf-meta div{margin:.12rem 0}
+ #pdf-sheet section{margin:1rem 0;break-inside:avoid-page}
+ #pdf-sheet h2{font-size:13pt;margin:0 0 .35rem;color:#0f6b63}
+ #pdf-sheet .pdf-pre{white-space:pre-line;margin:0;overflow-wrap:anywhere}
+ #pdf-sheet img{max-width:100%!important;height:auto!important;break-inside:avoid}
+ #pdf-sheet .auto-verse{border-left:3px solid #c4511f;background:#f4f7f6;padding:.6rem .9rem;margin:.5rem 0}
+ #pdf-sheet .verse-label{font-size:9pt;font-weight:700;color:#0f6b63;margin:0 0 .25rem}
+ #pdf-sheet .verse-text{white-space:pre-line;margin:0}
+ #pdf-sheet blockquote{border-left:3px solid #0f6b63;padding:.3rem .8rem;background:#f4f7f6;margin:.6rem 0}
+ #pdf-sheet hr{border:0;border-top:1px solid #ccc;margin:.9rem 0}
+ #pdf-sheet .pdf-foot{margin-top:1.4rem;padding-top:.6rem;border-top:1px solid #ccc;font-size:8pt;color:#555;line-height:1.45}
+}
 </style>
 </head>
 <body>
@@ -609,6 +632,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <script src="verse.js"></script>
+<script src="pdf.js"></script>
 <script src="notes.js"></script>
 <script src="word.js"></script>
 <script>start();</script>
