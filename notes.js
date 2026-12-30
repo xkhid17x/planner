@@ -250,7 +250,7 @@
   verseBusy = true;
   const st = $("n-status");
   try {
-   const refs = ref.split(";").map(x => x.trim()).filter(Boolean);
+   const refs = ref.replace(/[\u2013\u2014]/g, "-").split(";").map(x => x.trim()).filter(Boolean);
    const items = [], tokens = [];
    for (const r of refs) {
     st.textContent = "Loading NIV text for " + r + "…";
