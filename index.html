@@ -39,15 +39,33 @@ p{margin:.3rem 0}small{color:var(--mut);font-size:.83rem}
 
 #sidebar{display:contents}
 .brand,.side-note,#sidebar #out{display:none}
-#tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;gap:.4rem;padding:.5rem .75rem calc(.5rem + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 20px #0000000d}
-#tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:.55rem;border:0;background:none;color:var(--mut);border-radius:12px;padding:.65rem .5rem;font:inherit;font-weight:600;min-height:48px;cursor:pointer}
-#tabs button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#tabs button.on{background:var(--soft);color:var(--teal)}
-#tabs button:hover{background:var(--soft)}
-main{max-width:74rem;margin:auto;padding:.75rem 1rem calc(6.2rem + env(safe-area-inset-bottom))}
-.topbar{display:none}
-.topbar b{font-size:1.15rem;color:var(--teal)}
-.topbar small{font-size:.8rem}
+.nav-links button{font:inherit;cursor:pointer}
+.nav-links button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Mobile bottom nav (default) */
+#bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;align-items:flex-end;gap:.15rem;padding:.4rem .5rem calc(.45rem + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 20px #0000000d}
+#bottom-nav button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;border:0;background:none;color:var(--mut);border-radius:12px;padding:.45rem .15rem .3rem;min-height:52px;font-size:.68rem;font-weight:600}
+#bottom-nav button span{display:block;line-height:1.1;white-space:nowrap}
+#bottom-nav button.on{color:var(--teal)}
+#bottom-nav button:hover{background:var(--soft)}
+#bottom-nav button.center{color:var(--mut);padding-top:.1rem}
+#bottom-nav button.center .nav-ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--teal);border:1px solid var(--line);box-shadow:0 4px 10px #00000012;margin-top:-1.15rem;margin-bottom:.05rem}
+#bottom-nav button.center .nav-ic svg{width:24px;height:24px}
+#bottom-nav button.center.on{color:var(--teal)}
+#bottom-nav button.center.on .nav-ic{background:var(--teal);color:#fff;border-color:var(--teal);box-shadow:0 6px 14px #0f6b6333}
+#bottom-nav button.center:hover{background:transparent}
+#bottom-nav button.center:hover .nav-ic{filter:brightness(.97)}
+
+#side-nav{display:none}
+main{max-width:74rem;margin:auto;padding:4.9rem 1rem calc(6.6rem + env(safe-area-inset-bottom))}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.7rem 1rem;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar-left{min-width:0}
+.topbar b{display:block;font-size:1.05rem;color:var(--teal);line-height:1.2}
+.topbar small{font-size:.76rem}
+.gear-btn{width:42px;min-width:42px;height:42px;min-height:42px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--mut);display:grid;place-items:center;flex:none}
+.gear-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gear-btn:hover{background:var(--soft);color:var(--teal)}
+.gear-btn.on{background:var(--soft);color:var(--teal);border-color:var(--teal)}
 
 section{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.35rem;min-width:0;box-shadow:var(--shadow)}
 #home,#plan,.grid{display:grid;gap:1.15rem;align-content:start}
@@ -192,32 +210,34 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
 .btns{display:flex;gap:.6rem;flex-wrap:wrap}
 .btns button{width:auto;flex:1}
 #settings .btns{margin-top:.75rem}
-#toast{position:fixed;left:1rem;right:1rem;bottom:calc(5.2rem + env(safe-area-inset-bottom));z-index:60;background:var(--ink);color:var(--bg);padding:.8rem 1rem;border-radius:12px;box-shadow:0 8px 28px #0003;font-size:.9rem;font-weight:500;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
+#toast{position:fixed;left:1rem;right:1rem;bottom:calc(6.4rem + env(safe-area-inset-bottom));z-index:60;background:var(--ink);color:var(--bg);padding:.8rem 1rem;border-radius:12px;box-shadow:0 8px 28px #0003;font-size:.9rem;font-weight:500;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:none}
 #toast.err{background:#a42b1a;color:#fff}
 
-@media(max-width:699px){
- #tabs button{gap:0;padding:.65rem .25rem}
- #tabs button svg{width:22px;height:22px}
- #tabs button span{display:none}
-}
 @media(min-width:700px){
  #home{grid-template-columns:1fr 1fr}
  #home>:first-child{grid-column:1/-1}
 }
-@media(min-width:900px){
+@media(min-width:768px){
+ #bottom-nav{display:none}
+ .topbar{display:none}
+ .gear-btn{display:none}
  #sidebar{display:flex;position:fixed;inset:0 auto 0 0;width:15.5rem;flex-direction:column;padding:1.75rem 1.1rem;background:var(--card);border-right:1px solid var(--line);z-index:30}
  .brand{display:flex;align-items:center;gap:.75rem;padding:0 .4rem 1.75rem;border-bottom:1px solid var(--line);margin-bottom:1.25rem}
  .brand .logo{width:40px;height:40px;flex:none;border-radius:12px;object-fit:cover;background:#fff;display:block}
  .brand b{display:block;color:var(--teal);font-size:.98rem;line-height:1.2}
  .brand small{font-size:.74rem}
- #tabs{position:static;flex-direction:column;justify-content:flex-start;background:none;border:0;box-shadow:none;padding:0;gap:.3rem}
- #tabs button{justify-content:flex-start;padding:.8rem .95rem}
- .side-note{display:block;margin-top:auto;padding:1rem .6rem 0;border-top:1px solid var(--line);font-size:.8rem;line-height:1.5}
+ #side-nav{display:flex;flex-direction:column;gap:.3rem;padding:0;flex:1;min-height:0}
+ #side-nav button{display:flex;align-items:center;gap:.75rem;border:0;background:none;color:var(--mut);border-radius:12px;padding:.8rem .95rem;font-size:.92rem;font-weight:600;min-height:48px;width:100%;text-align:left}
+ #side-nav button span{display:inline}
+ #side-nav button.on{background:var(--soft);color:var(--teal)}
+ #side-nav button:hover{background:var(--soft)}
+ #side-nav .nav-spacer{flex:1;min-height:1rem}
+ .side-note{display:block;padding:1rem .6rem 0;border-top:1px solid var(--line);font-size:.8rem;line-height:1.5}
  #sidebar #out{display:block;margin-top:.85rem;min-height:40px;padding:.5rem .9rem;text-align:left;font-size:.86rem;font-weight:600;background:var(--soft);border-color:var(--line);color:var(--mut)}
  #sidebar #out:hover{background:var(--card);color:var(--ink)}
  .mobile-only{display:none}
- main{margin-left:15.5rem;padding:2rem 2.25rem 3.5rem}
+ main{margin-left:15.5rem;padding:2rem 2.25rem 3.5rem;max-width:none}
  #plan{grid-template-columns:minmax(0,1fr);max-width:72rem;margin:0 auto;width:100%;align-items:start}
  #days,#rhythm,#plan-nav{grid-column:1/-1}
  #goals{max-width:72rem;margin:0 auto;width:100%}
@@ -311,19 +331,15 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
 <body>
 <aside id="sidebar">
  <div class="brand"><img class="logo" src="icon-192.png" alt="Weekly Ministry Planner logo"><div><b>Weekly Ministry</b><small>Planner</small></div></div>
- <nav id="tabs" aria-label="Main menu">
-  <button id="t-home" class="on" type="button" aria-label="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></button>
-  <button id="t-plan" type="button" aria-label="Planner"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg><span>Planner</span></button>
-  <button id="t-goals" type="button" aria-label="Goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M16.5 7.5 21 3M16 7l1.5-4 1 3 3 1-4 1.5"/></svg><span>Goals</span></button>
-  <button id="t-notes" type="button" aria-label="Notes"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg><span>Notes</span></button>
-  <button id="t-word" type="button" aria-label="WORD"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2z"/></svg><span>WORD</span></button>
-  <button id="t-settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.5-2.6-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-3l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-1.5 2.6L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.5 2.6 2.4-1a7 7 0 0 0 1.7 1l.3 2.6h3l.3-2.6a7 7 0 0 0 1.7-1l2.4 1 1.5-2.6L18.9 13a7 7 0 0 0 .1-1Z"/></svg><span>Settings</span></button>
- </nav>
+ <nav id="side-nav" class="nav-links" aria-label="Main menu"></nav>
  <p class="side-note" id="side-note"></p>
  <button id="out" type="button">Sign out</button>
 </aside>
 <main>
- <div class="topbar"><b>Weekly Ministry Planner</b><small>1 Corinthians 10:31</small></div>
+ <div class="topbar">
+  <div class="topbar-left"><b>Weekly Ministry Planner</b><small>1 Corinthians 10:31</small></div>
+  <button id="gear" class="gear-btn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.5-2.6-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-3l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-1.5 2.6L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.5 2.6 2.4-1a7 7 0 0 0 1.7 1l.3 2.6h3l.3-2.6a7 7 0 0 0 1.7-1l2.4 1 1.5-2.6L18.9 13a7 7 0 0 0 .1-1Z"/></svg></button>
+ </div>
  <form id="auth" hidden>
   <h1>Welcome</h1>
   <small>Sign in to your planner.</small>
@@ -433,6 +449,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
  </dialog>
  <div id="toast" role="status" aria-live="polite"></div>
 </main>
+<nav id="bottom-nav" class="nav-links" aria-label="Main menu"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
@@ -504,7 +521,60 @@ const PLABEL={urgent:"Urgent",high:"High",medium:"Medium",low:"Low"};
 function setPri(v){v=PRIOS.includes(v)?v:"medium";$("pri").value=v;for(const b of $("prios").children)b.classList.toggle("on",b.dataset.p===v)}
 $("prios").onclick=e=>{const b=e.target.closest("button[data-p]");if(b)setPri(b.dataset.p)};
 setPri("medium");
+// Shared navigation model (single source of truth for mobile bottom bar + desktop sidebar).
+const NAV=[
+ {id:"home", label:"Dashboard", icon:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'},
+ {id:"plan", label:"Planner", icon:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg>'},
+ {id:"goals", label:"Goals", icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M16.5 7.5 21 3M16 7l1.5-4 1 3 3 1-4 1.5"/></svg>'},
+ {id:"notes", label:"Notes", icon:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>'},
+ {id:"word", label:"WORD", icon:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2z"/></svg>'},
+ {id:"settings", label:"Settings", icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.5-2.6-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-3l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-1.5 2.6L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.5 2.6 2.4-1a7 7 0 0 0 1.7 1l.3 2.6h3l.3-2.6a7 7 0 0 0 1.7-1l2.4 1 1.5-2.6L18.9 13a7 7 0 0 0 .1-1Z"/></svg>'}
+];
+const MOBILE_NAV=["plan","goals","home","notes","word"]; // Dashboard centered
+const DESKTOP_NAV=["home","plan","goals","notes","word","settings"]; // Settings at bottom
+let currentTab="home";
+
+function navBtn(item,{center=false}={}){
+ const b=document.createElement("button");
+ b.type="button"; b.dataset.tab=item.id; b.setAttribute("aria-label",item.label); b.title=item.label;
+ b.className=(center?"center":"")+(currentTab===item.id?" on":"");
+ if(center){
+  const ic=document.createElement("span"); ic.className="nav-ic"; ic.innerHTML=item.icon; b.appendChild(ic);
+  const lab=document.createElement("span"); lab.textContent=item.label; b.appendChild(lab);
+ } else {
+  b.innerHTML=item.icon;
+  const lab=document.createElement("span"); lab.textContent=item.label; b.appendChild(lab);
+ }
+ b.onclick=()=>tab(item.id);
+ return b;
+}
+function renderNav(){
+ const side=$("side-nav"), bottom=$("bottom-nav");
+ if(side){
+  side.replaceChildren();
+  for(const id of DESKTOP_NAV){
+    const item=NAV.find(x=>x.id===id); if(!item) continue;
+    if(id==="settings"){ const sp=document.createElement("div"); sp.className="nav-spacer"; side.appendChild(sp); }
+    side.appendChild(navBtn(item));
+  }
+ }
+ if(bottom){
+  bottom.replaceChildren();
+  for(const id of MOBILE_NAV){
+    const item=NAV.find(x=>x.id===id); if(!item) continue;
+    bottom.appendChild(navBtn(item,{center:id==="home"}));
+  }
+ }
+ const gear=$("gear");
+ if(gear){ gear.classList.toggle("on", currentTab==="settings"); gear.onclick=()=>tab("settings"); }
+}
+function syncNav(){
+ for(const btn of document.querySelectorAll(".nav-links button[data-tab]")) btn.classList.toggle("on", btn.dataset.tab===currentTab);
+ const gear=$("gear"); if(gear) gear.classList.toggle("on", currentTab==="settings");
+}
+
 const tab=async n=>{
+ if(!NAV.some(x=>x.id===n)) n="home";
  if(n!=="notes"&&!$("notes").hidden&&window.Notes){
   if(window.Notes.isDirty?.()) await window.Notes.flushSave?.();
   if(!window.Notes.canLeave())return;
@@ -513,14 +583,16 @@ const tab=async n=>{
   if(window.Word.isDirty?.()) await window.Word.flushSave?.();
   if(!window.Word.canLeave())return;
  }
- for(const k of ["home","plan","goals","notes","word","settings"]){const elx=$(k); if(elx) elx.hidden=k!=n; const t=$("t-"+k); if(t) t.className=k==n?"on":""}
+ currentTab=n;
+ for(const k of ["home","plan","goals","notes","word","settings"]){const elx=$(k); if(elx) elx.hidden=k!=n;}
+ syncNav();
  if(n==="notes"&&window.Notes)window.Notes.openList();
  if(n==="word"&&window.Word)window.Word.openList();
  if(n==="goals"&&window.Goals)window.Goals.load();
  if(n==="settings")refreshNotifyStatus();
  scrollTo(0,0);
 };
-$("t-home").onclick=()=>tab("home");$("t-plan").onclick=()=>tab("plan");$("t-goals").onclick=()=>tab("goals");$("t-notes").onclick=()=>tab("notes");$("t-word").onclick=()=>tab("word");$("t-settings").onclick=()=>tab("settings");
+renderNav();
 
 // Planner sub-sections: one feature per card, chosen from #plan-nav.
 const planPanes=["tasks","add","upcoming","calendar","history","review"];
