@@ -78,11 +78,11 @@ ul{padding:0;margin:0;list-style:none}
 #list li,#next li,#done li{display:flex;gap:.75rem;align-items:flex-start;padding:.7rem .45rem;border-bottom:1px solid var(--line);border-radius:10px}
 #list li:last-child,#next li:last-child,#done li:last-child{border-bottom:0}
 #list li:hover,#next li:hover,#done li:hover{background:var(--soft)}
-#list input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;margin-top:2px;accent-color:var(--teal);cursor:pointer}
-.task-body{flex:1;min-width:0;cursor:pointer;border-radius:6px}
-.task-title{font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
-.task-body .note{display:block;white-space:pre-line;overflow-wrap:anywhere;margin-top:.15rem}
-#list input:checked+.task-body .task-title{text-decoration:line-through;color:var(--mut)}
+#list input[type=checkbox],#next input[type=checkbox],#done input[type=checkbox]{width:22px;min-width:22px;height:22px;min-height:22px;flex:0 0 22px;margin-top:2px;padding:0;accent-color:var(--teal);cursor:pointer}
+.task-body{flex:1 1 0;min-width:0;cursor:pointer;border-radius:6px}
+.task-title{font-weight:600;white-space:pre-line;overflow-wrap:break-word;word-break:normal}
+.task-body .note{display:block;white-space:pre-line;overflow-wrap:break-word;word-break:normal;margin-top:.15rem}
+#list input:checked+.task-body .task-title,#next input:checked+.task-body .task-title,#done input:checked+.task-body .task-title{text-decoration:line-through;color:var(--mut)}
 .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:.35rem}
 .badge{font-size:.74rem;background:var(--soft);color:var(--mut);border-radius:99px;padding:.1rem .55rem;font-weight:600}
 .badge.carry{background:#fff0e6;color:#a74216}
@@ -100,7 +100,7 @@ ul{padding:0;margin:0;list-style:none}
 .done-note:hover{filter:brightness(.96)}
 @media(prefers-color-scheme:dark){.done-note{color:#8fd6c9}}
 @media(prefers-color-scheme:dark){.badge.carry{background:#4a2d1e;color:#f7b995}}
-.del{flex:none;width:36px;min-height:36px;border:0;background:none;color:var(--mut);border-radius:10px;font-size:1rem;cursor:pointer}
+.del{flex:0 0 36px;width:36px;min-width:36px;min-height:36px;padding:0;border:0;background:none;color:var(--mut);border-radius:10px;font-size:1rem;cursor:pointer}
 .del.armed{background:var(--orange);color:#fff}
 .empty{color:var(--mut);font-size:.9rem;padding:.6rem .45rem}
 
