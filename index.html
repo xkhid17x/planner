@@ -457,7 +457,7 @@ function dash(c){
  if(sub)kids.push(el("p",sub));
  kids.push(chips,el("p",done+" of "+mine.length+" tasks done"),p,ws,q);
  $("todaycard").replaceChildren(...kids);
- $("side-note").replaceChildren(el("b","Today Â· "+D[c.today][0]),el("br"),document.createTextNode(NOTE[c.today][0]),el("br"),el("small",NOTE[c.today][1]));
+ $("side-note").replaceChildren(el("b","Today ? "+D[c.today][0]),el("br"),document.createTextNode(NOTE[c.today][0]),el("br"),el("small",NOTE[c.today][1]));
 }
 const R=D.map(d=>d[2]);
 function render(){
