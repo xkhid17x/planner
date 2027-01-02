@@ -64,6 +64,52 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 #plan>.pane{min-width:0}
 #plan>.pane[hidden]{display:none!important}
 #plan>.pane>h3:first-child{margin-top:0}
+
+/* Goals */
+#goals{display:grid;gap:1rem;align-content:start}
+#goals[hidden]{display:none!important}
+.g-year{display:flex;align-items:center;gap:.5rem}
+.g-year button{width:36px;min-height:36px;padding:0;flex:none}
+.g-year b{min-width:3.5rem;text-align:center;font-size:1.05rem;color:var(--teal)}
+.g-form{display:grid;gap:.8rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.2rem;box-shadow:var(--shadow)}
+.g-groups{display:grid;gap:1rem}
+.g-quarter{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.2rem;box-shadow:var(--shadow)}
+.g-qhead{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
+.g-qhead h3{margin:0}
+.g-list{padding:0;margin:0;list-style:none}
+.g-list li{display:flex;gap:.75rem;align-items:flex-start;padding:.7rem .45rem;border-bottom:1px solid var(--line);border-radius:10px}
+.g-list li:last-child{border-bottom:0}
+.g-list li:hover{background:var(--soft)}
+.g-list input[type=checkbox]{width:22px;min-width:22px;height:22px;min-height:22px;flex:0 0 22px;margin-top:2px;padding:0;accent-color:var(--teal);cursor:pointer}
+.g-list input:checked+.task-body .task-title{text-decoration:line-through;color:var(--mut)}
+
+/* Settings */
+#settings{display:grid;gap:1rem;align-content:start;max-width:56rem;margin:0 auto;width:100%}
+#settings[hidden]{display:none!important}
+
+/* Calendar plan */
+#calendar-plan{display:grid;gap:1rem}
+.cal-grid{display:grid;grid-template-columns:1fr;gap:1rem}
+.cal-month{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.85rem}
+.cal-mhead{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
+.cal-mhead b{font-size:.95rem}
+.cal-dow,.cal-cells{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-dow span{text-align:center;font-size:.68rem;font-weight:700;color:var(--mut);padding:.2rem 0}
+.cal-cell{min-height:36px;padding:.2rem;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:.8rem;font-weight:500;cursor:pointer;position:relative}
+.cal-cell:hover{background:var(--card)}
+.cal-cell.today{outline:2px solid var(--teal);outline-offset:-1px}
+.cal-cell.sel{background:var(--teal);color:#fff}
+.cal-cell.has::after{content:"";position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--orange)}
+.cal-cell.sel.has::after{background:#fff}
+.cal-empty{min-height:36px}
+.cal-day{border:1px solid var(--line);border-radius:14px;padding:1rem;background:var(--card)}
+.cal-events{padding:0;margin:.5rem 0 0;list-style:none;display:grid;gap:.6rem}
+.cal-event{padding:.75rem .8rem;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.cal-evtop{display:flex;gap:.5rem;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.cal-evtop b{font-size:.95rem}
+.n-status.err{color:#b42318}
+@media(min-width:700px){.cal-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.cal-grid{grid-template-columns:repeat(3,1fr)}}
 .hero{background:linear-gradient(135deg,var(--teal),var(--teal-d));color:#fff;border:0}
 .hero h2,.hero h3{color:#fff}
 .hero small,.hero p{color:#dcefea}
@@ -172,8 +218,9 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
  #sidebar #out:hover{background:var(--card);color:var(--ink)}
  .mobile-only{display:none}
  main{margin-left:15.5rem;padding:2rem 2.25rem 3.5rem}
- #plan{grid-template-columns:minmax(0,1fr);max-width:60rem;margin:0 auto;width:100%;align-items:start}
+ #plan{grid-template-columns:minmax(0,1fr);max-width:72rem;margin:0 auto;width:100%;align-items:start}
  #days,#rhythm,#plan-nav{grid-column:1/-1}
+ #goals{max-width:72rem;margin:0 auto;width:100%}
  #toast{left:auto;right:1.5rem;bottom:1.5rem;max-width:23rem}
 }
 /* Preaching Notes */
@@ -267,8 +314,10 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
  <nav id="tabs" aria-label="Main menu">
   <button id="t-home" class="on" type="button" aria-label="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></button>
   <button id="t-plan" type="button" aria-label="Planner"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg><span>Planner</span></button>
+  <button id="t-goals" type="button" aria-label="Goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M16.5 7.5 21 3M16 7l1.5-4 1 3 3 1-4 1.5"/></svg><span>Goals</span></button>
   <button id="t-notes" type="button" aria-label="Notes"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg><span>Notes</span></button>
   <button id="t-word" type="button" aria-label="WORD"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2z"/></svg><span>WORD</span></button>
+  <button id="t-settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.5-2.6-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-3l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-1.5 2.6L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.5 2.6 2.4-1a7 7 0 0 0 1.7 1l.3 2.6h3l.3-2.6a7 7 0 0 0 1.7-1l2.4 1 1.5-2.6L18.9 13a7 7 0 0 0 .1-1Z"/></svg><span>Settings</span></button>
  </nav>
  <p class="side-note" id="side-note"></p>
  <button id="out" type="button">Sign out</button>
@@ -296,9 +345,9 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
     <button type="button" class="on" data-pane="tasks">Tasks</button>
     <button type="button" data-pane="add">Add / Edit</button>
     <button type="button" data-pane="upcoming">Upcoming</button>
+    <button type="button" data-pane="calendar">Calendar plan</button>
     <button type="button" data-pane="history">History</button>
     <button type="button" data-pane="review">Reflection</button>
-    <button type="button" data-pane="settings">Notifications</button>
    </nav>
    <section class="pane" id="pane-tasks"><h3>Tasks</h3><ul id="list"></ul></section>
    <section class="pane" id="pane-add" hidden>
@@ -334,6 +383,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
     </form></div>
    </section>
    <section class="pane" id="pane-upcoming" hidden><h3>Upcoming</h3><ul id="next"></ul></section>
+   <section class="pane" id="pane-calendar" hidden><div id="calendar-plan"></div></section>
    <section class="pane" id="pane-history" hidden>
     <h3>History</h3>
     <small>Done tasks with your notes.</small>
@@ -341,10 +391,33 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
     <ul id="done" hidden></ul>
    </section>
    <section class="pane" id="pane-review" hidden><div id="review"></div></section>
-   <section class="pane" id="pane-settings" hidden><div id="settings"><h3>Notifications</h3><small>Get a phone reminder even when the app is closed.</small><div class="btns"><button id="notify" class="p" type="button">Turn on notifications</button><button id="out-m" class="mobile-only" type="button">Sign out</button></div></div></section>
   </div>
+  <div id="goals" hidden></div>
   <div id="notes" hidden></div>
   <div id="word" hidden></div>
+  <div id="settings" hidden>
+   <section>
+    <h2>Settings</h2>
+    <small>Manage notifications and calendar import.</small>
+   </section>
+   <section>
+    <h3>Notifications</h3>
+    <p><small>Get a phone reminder even when the app is closed.</small></p>
+    <p id="notify-status" class="n-status" style="display:block"></p>
+    <div class="btns"><button id="notify" class="p" type="button">Turn on notifications</button></div>
+   </section>
+   <section>
+    <h3>Import Google Calendar</h3>
+    <p><small>Export your Google Calendar as an <b>.ics</b> file (Google Calendar &gt; Settings &gt; Import &amp; export &gt; Export), then import it here. Imported events appear in the Planner <b>Calendar plan</b> (yearly 12-month view; tap a day to see events). Re-importing the same file updates events (no duplicates). Your own tasks are never changed.</small></p>
+    <label>Calendar file (.ics)<input id="cal-file" type="file" accept=".ics,text/calendar"></label>
+    <div class="btns" style="margin-top:.75rem"><button id="cal-import" class="p" type="button">Import calendar</button><button id="cal-clear" type="button">Remove imported events</button></div>
+    <p id="cal-import-status" class="n-status" style="display:none;margin-top:.6rem"></p>
+   </section>
+   <section>
+    <h3>Account</h3>
+    <div class="btns"><button id="out-m" type="button">Sign out</button></div>
+   </section>
+  </div>
  </div>
  <dialog id="done-dialog" aria-label="How was it done?">
   <h2>How was it done?</h2>
@@ -440,19 +513,22 @@ const tab=async n=>{
   if(window.Word.isDirty?.()) await window.Word.flushSave?.();
   if(!window.Word.canLeave())return;
  }
- for(const k of ["home","plan","notes","word"]){$(k).hidden=k!=n;$("t-"+k).className=k==n?"on":""}
+ for(const k of ["home","plan","goals","notes","word","settings"]){const elx=$(k); if(elx) elx.hidden=k!=n; const t=$("t-"+k); if(t) t.className=k==n?"on":""}
  if(n==="notes"&&window.Notes)window.Notes.openList();
  if(n==="word"&&window.Word)window.Word.openList();
+ if(n==="goals"&&window.Goals)window.Goals.load();
+ if(n==="settings")refreshNotifyStatus();
  scrollTo(0,0);
 };
-$("t-home").onclick=()=>tab("home");$("t-plan").onclick=()=>tab("plan");$("t-notes").onclick=()=>tab("notes");$("t-word").onclick=()=>tab("word");
+$("t-home").onclick=()=>tab("home");$("t-plan").onclick=()=>tab("plan");$("t-goals").onclick=()=>tab("goals");$("t-notes").onclick=()=>tab("notes");$("t-word").onclick=()=>tab("word");$("t-settings").onclick=()=>tab("settings");
 
 // Planner sub-sections: one feature per card, chosen from #plan-nav.
-const planPanes=["tasks","add","upcoming","history","review","settings"];
+const planPanes=["tasks","add","upcoming","calendar","history","review"];
 function planPane(n){
  if(!planPanes.includes(n))n="tasks";
- for(const k of planPanes)$("pane-"+k).hidden=k!=n;
+ for(const k of planPanes){const p=$("pane-"+k); if(p) p.hidden=k!=n;}
  for(const b of $("plan-nav").children)b.classList.toggle("on",b.dataset.pane===n);
+ if(n==="calendar"&&window.CalendarPlan)window.CalendarPlan.load();
 }
 $("plan-nav").onclick=e=>{const b=e.target.closest("button[data-pane]");if(b){planPane(b.dataset.pane);scrollTo(0,0)}};
 
@@ -613,6 +689,9 @@ async function start(){
  }catch(e){say(e.message,true)}
  window.Notes?.init();
  window.Word?.init();
+ window.Goals?.init();
+ window.CalendarPlan?.init();
+ refreshNotifyStatus();
 }
 $("auth").onsubmit=async e=>{e.preventDefault();try{ok(await DB.auth.signInWithPassword({email:$("email").value,password:$("pw").value}));location.reload()}catch(err){say(err.message,true)}};
 $("up").onclick=async()=>{if(!$("auth").reportValidity())return;try{const d=ok(await DB.auth.signUp({email:$("email").value,password:$("pw").value}));d.session?location.reload():say("Check your email, then sign in.")}catch(err){say(err.message,true)}};
@@ -648,17 +727,37 @@ $("add").onsubmit=async e=>{
  }catch(err){say(err.message,true)}
  finally{saving=false;$("save").disabled=false}
 };
+async function refreshNotifyStatus(){
+ const n=$("notify-status"); if(!n) return;
+ if(!("Notification" in window)||!("serviceWorker" in navigator)){ n.textContent="Notifications are not supported in this browser."; return; }
+ const perm=Notification.permission;
+ let subscribed=false;
+ try{ const reg=await navigator.serviceWorker.ready; const sub=await reg.pushManager.getSubscription(); subscribed=!!sub; }catch(_){ }
+ if(perm==="granted"&&subscribed) n.textContent="Notifications are on for this device.";
+ else if(perm==="granted") n.textContent="Permission granted, but this device is not subscribed yet. Tap the button below.";
+ else if(perm==="denied") n.textContent="Notifications are blocked in your browser/phone settings.";
+ else n.textContent="Notifications are off.";
+}
 $("notify").onclick=async()=>{
  try{
   if(!("serviceWorker" in navigator)||!("PushManager" in window))return say("Notifications aren't supported in this browser.",true);
-  if(await Notification.requestPermission()!="granted")return say("Allow notifications in your phone settings.");
+  if(await Notification.requestPermission()!="granted"){ refreshNotifyStatus(); return say("Allow notifications in your phone settings.",true); }
   const reg=await navigator.serviceWorker.ready;
   let s=await reg.pushManager.getSubscription();
   if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:CFG.vapid});
   ok(await DB.from("subs").upsert({endpoint:s.endpoint,sub:s.toJSON()}));
   say("Notifications are on.");
- }catch(e){say(e.message,true)}
+  refreshNotifyStatus();
+ }catch(e){say(e.message,true); refreshNotifyStatus();}
 };
+$("cal-import").onclick=async()=>{
+ const f=$("cal-file").files&&$("cal-file").files[0];
+ if(!f) return say("Choose an .ics file first.",true);
+ $("cal-import").disabled=true;
+ try{ await window.CalendarPlan?.importICS(f); $("cal-file").value=""; }
+ finally{ $("cal-import").disabled=false; }
+};
+$("cal-clear").onclick=()=>window.CalendarPlan?.clearImported();
 // Keep "today" and the week current if the app stays open overnight.
 let lastKey=C.week+"|"+C.today;
 function tick(){
@@ -676,6 +775,8 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 <script src="pdf.js"></script>
 <script src="notes.js"></script>
 <script src="word.js"></script>
+<script src="goals.js"></script>
+<script src="calendar.js"></script>
 <script>start();</script>
 </body>
 </html>
