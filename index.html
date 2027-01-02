@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -75,9 +75,9 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .ic{flex:none;width:34px;height:34px;border-radius:11px;color:#fff;display:grid;place-items:center;font-weight:700;font-size:.78rem}
 .item>div{min-width:0}
 ul{padding:0;margin:0;list-style:none}
-#list li,#next li{display:flex;gap:.75rem;align-items:flex-start;padding:.7rem .45rem;border-bottom:1px solid var(--line);border-radius:10px}
-#list li:last-child,#next li:last-child{border-bottom:0}
-#list li:hover,#next li:hover{background:var(--soft)}
+#list li,#next li,#done li{display:flex;gap:.75rem;align-items:flex-start;padding:.7rem .45rem;border-bottom:1px solid var(--line);border-radius:10px}
+#list li:last-child,#next li:last-child,#done li:last-child{border-bottom:0}
+#list li:hover,#next li:hover,#done li:hover{background:var(--soft)}
 #list input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;margin-top:2px;accent-color:var(--teal);cursor:pointer}
 .task-body{flex:1;min-width:0;cursor:pointer;border-radius:6px}
 .task-title{font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
@@ -278,7 +278,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
   <div id="home">
    <section class="hero" id="todaycard"></section>
    <section><h2>Principles</h2><div class="grid" id="principles"></div></section>
-   <section><h3>One important rule</h3><p>Monday is Sabbath. Protect it. Place anything not urgent on the proper day, so it does not take your Sabbath or study time.</p><small>“Be still, and know that I am God.” Psalm 46:10</small></section>
+   <section><h3>One important rule</h3><p>Monday is Sabbath. Protect it. Place anything not urgent on the proper day, so it does not take your Sabbath or study time.</p><small>â€œBe still, and know that I am God.â€ Psalm 46:10</small></section>
   </div>
   <div id="plan" hidden>
    <nav id="days" aria-label="Days of the week"></nav>
@@ -288,7 +288,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
     <ul id="list"></ul>
     <div id="add-slot"><form id="add">
      <label>Task<input id="task" required maxlength="120" placeholder="What needs to be done?"></label>
-     <label>Note<textarea id="note" maxlength="1000" placeholder="Details, people, verses, links…"></textarea></label>
+     <label>Note<textarea id="note" maxlength="1000" placeholder="Details, people, verses, linksâ€¦"></textarea></label>
      <div class="field"><span>Priority</span>
       <div class="prios" id="prios" role="radiogroup" aria-label="Priority">
        <button type="button" data-p="urgent">Urgent</button>
@@ -302,7 +302,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
       <label>Date<input id="date" type="date" required></label>
       <div class="field"><span>Remind me at (optional)</span>
        <div class="picker" id="time-picker">
-        <button type="button" id="time-toggle" class="picker-btn" aria-expanded="false" aria-haspopup="dialog"><span id="time-label">No reminder</span><span class="chev">▾</span></button>
+        <button type="button" id="time-toggle" class="picker-btn" aria-expanded="false" aria-haspopup="dialog"><span id="time-label">No reminder</span><span class="chev">â–¾</span></button>
         <div class="picker-panel" id="time-panel" hidden>
          <div class="presets" id="time-presets"></div>
          <div class="picker-custom"><select id="th" aria-label="Hour"></select><span>:</span><select id="tm" aria-label="Minute"></select><select id="tap" aria-label="AM or PM"><option>AM</option><option>PM</option></select></div>
@@ -316,6 +316,10 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
      <div class="btns"><button class="p" id="save" type="submit">Add task</button><button type="button" id="cancel" hidden>Cancel</button></div>
     </form></div>
     <h3 style="margin-top:1.25rem">Upcoming</h3><ul id="next"></ul>
+    <h3 style="margin-top:1.25rem">History</h3>
+    <small>Done tasks with your notes.</small>
+    <div class="btns" style="margin:.6rem 0 .2rem"><button type="button" id="hist-toggle">Show done tasks</button></div>
+    <ul id="done" hidden></ul>
    </section>
    <div class="grid">
     <section id="review"></section>
@@ -328,7 +332,7 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
  <dialog id="done-dialog" aria-label="How was it done?">
   <h2>How was it done?</h2>
   <small id="done-task-title"></small>
-  <textarea id="done-text" maxlength="1000" placeholder="Write what you did so you don’t forget…"></textarea>
+  <textarea id="done-text" maxlength="1000" placeholder="Write what you did so you donâ€™t forgetâ€¦"></textarea>
   <div class="btns"><button id="done-cancel" type="button">Cancel</button><button id="done-save" class="p" type="button">Save</button></div>
  </dialog>
  <dialog id="quick-dialog" aria-label="Quick add task">
@@ -355,13 +359,13 @@ const D=[
  ["Sunday","Church Services",["Church Services","Preaching / Teaching","Pastoral Ministry","Connect with People","Capture Follow-up Items"]]];
 const PR=[["Seek God first","Deepen your relationship with God daily."],["Prepare faithfully","Study, prepare and handle the Word with diligence."],["Love & shepherd people","Invest in people through discipleship and care."],["Be faithful in the tasks","Manage responsibilities well and finish what you start."],["Serve with joy","Serve the church and others with gladness and humility."]];
 const NOTE=[
- ["Monday is Sabbath. Protect it.","“Be still, and know that I am God.” Psalm 46:10"],
- ["Personal Study / Sermon Prep.","“Do your best to present yourself to God as one approved.” 2 Timothy 2:15"],
- ["Ministry.","“As the Father has sent me, I am sending you.” John 20:21"],
- ["Bible Study / Visitation.","“Shepherd the flock of God that is among you.” 1 Peter 5:2"],
- ["Admin / Church Maintenance.","“Whatever you do, work at it with all your heart.” Colossians 3:23"],
- ["Ministry & Prep.","“Let everything be done decently and in order.” 1 Corinthians 14:40"],
- ["Church Services.","“I was glad when they said to me, ‘Let us go into the house of the Lord.’” Psalm 122:1"]];
+ ["Monday is Sabbath. Protect it.","â€œBe still, and know that I am God.â€ Psalm 46:10"],
+ ["Personal Study / Sermon Prep.","â€œDo your best to present yourself to God as one approved.â€ 2 Timothy 2:15"],
+ ["Ministry.","â€œAs the Father has sent me, I am sending you.â€ John 20:21"],
+ ["Bible Study / Visitation.","â€œShepherd the flock of God that is among you.â€ 1 Peter 5:2"],
+ ["Admin / Church Maintenance.","â€œWhatever you do, work at it with all your heart.â€ Colossians 3:23"],
+ ["Ministry & Prep.","â€œLet everything be done decently and in order.â€ 1 Corinthians 14:40"],
+ ["Church Services.","â€œI was glad when they said to me, â€˜Let us go into the house of the Lord.â€™â€ Psalm 122:1"]];
 const COL=["#0f766e","#0369a1","#0e7490","#15803d","#4d7c0f","#a16207","#b45309"];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -371,7 +375,7 @@ function clock(){
  return{now:n,today,mon,week:iso(mon)};
 }
 const dateOf=(c,d)=>{const x=new Date(c.mon);x.setDate(c.mon.getDate()+d);return iso(x)};
-let tasks=[],day=null,editing=null,saving=false,C=clock(),reviewDay=null;
+let tasks=[],day=null,editing=null,saving=false,C=clock(),reviewDay=null,showDone=false;
 let toastTimer;
 function say(text,err){
  const t=$("toast");t.textContent=text||"";t.className="show"+(err?" err":"");
@@ -449,11 +453,11 @@ function dash(c){
  const q=el("button","+ Quick add task","p");q.type="button";q.onclick=openQuick;
  const ws=el("small",wordSummaryText(c),"w-summary");ws.id="word-summary";
  const parts=D[c.today][1].split(":"),sub=parts.slice(1).join(":").trim();
- const kids=[el("small","Today · "+D[c.today][0]),el("h2",parts[0].trim())];
+ const kids=[el("small","Today Â· "+D[c.today][0]),el("h2",parts[0].trim())];
  if(sub)kids.push(el("p",sub));
  kids.push(chips,el("p",done+" of "+mine.length+" tasks done"),p,ws,q);
  $("todaycard").replaceChildren(...kids);
- $("side-note").replaceChildren(el("b","Today · "+D[c.today][0]),el("br"),document.createTextNode(NOTE[c.today][0]),el("br"),el("small",NOTE[c.today][1]));
+ $("side-note").replaceChildren(el("b","Today Â· "+D[c.today][0]),el("br"),document.createTextNode(NOTE[c.today][0]),el("br"),el("small",NOTE[c.today][1]));
 }
 const R=D.map(d=>d[2]);
 function render(){
@@ -470,6 +474,13 @@ function render(){
  $("list").replaceChildren(...(list.length?list.map(t=>item(t)):[el("li","No tasks for this day yet.","empty")]));
  const upcoming=tasks.filter(t=>t.once_week&&!t.done_week&&t.due>dateOf(C,6)).sort((a,b)=>a.due.localeCompare(b.due));
  $("next").replaceChildren(...(upcoming.length?upcoming.map(t=>item(t,false)):[el("li","No upcoming one-time tasks.","empty")]));
+ const doneList=tasks.filter(t=>!!t.done_week||!!t.done_note).sort((a,b)=>{
+  const ad=a.done_week||a.due||"",bd=b.done_week||b.due||"";
+  return bd.localeCompare(ad)||b.id-a.id;
+ });
+ $("hist-toggle").textContent=(showDone?"Hide":"Show")+" done tasks ("+doneList.length+")";
+ $("done").hidden=!showDone;
+ $("done").replaceChildren(...(showDone?(doneList.length?doneList.map(t=>item(t,false)):[el("li","No done tasks yet.","empty")]):[]));
  if(!editing)$("date").value=dateOf(C,day);
  dash(C);
  if(reviewDay!==dateOf(C,day))review();
@@ -510,7 +521,7 @@ $("done-save").onclick=async()=>{
  }catch(e){say(e.message,true)}
 };
 function item(t,allowCarry=true){
- const li=el("li"),box=el("input"),body=el("div","","task-body"),x=el("button","✕","del");
+ const li=el("li"),box=el("input"),body=el("div","","task-body"),x=el("button","âœ•","del");
  box.type="checkbox";box.checked=isDone(t,C);box.ariaLabel="Done: "+t.title;
  box.onchange=async()=>{
   if(box.checked)return openDone(t,box);
@@ -521,7 +532,7 @@ function item(t,allowCarry=true){
  };
  body.append(el("div",t.title,"task-title"));
  if(t.note)body.append(el("small",t.note,"note"));
- if(isDone(t,C)&&t.done_note){
+ if(t.done_note&&(isDone(t,C)||!allowCarry)){
   const dn=el("small","✓ "+t.done_note,"done-note");
   dn.title="Tap to edit your note";
   dn.onclick=e=>{e.stopPropagation();openDone(t,box)};
@@ -530,8 +541,10 @@ function item(t,allowCarry=true){
  const meta=el("div","","meta");
  const p=PRIOS.includes(t.priority)?t.priority:"medium";
  meta.append(el("span",PLABEL[p],"badge p-"+p));
- if(t.remind_at)meta.append(el("span","🔔 "+t.remind_at.slice(0,5),"badge"));
+ if(t.remind_at)meta.append(el("span","ðŸ”” "+t.remind_at.slice(0,5),"badge"));
  if(t.once_week)meta.append(el("span",t.due,"badge"));
+ else if(!allowCarry)meta.append(el("span",D[t.day][0],"badge"));
+ if(t.done_week)meta.append(el("span","Done: "+t.done_week,"badge"));
  const from=allowCarry?carriedFrom(t,C):null;
  if(from)meta.append(el("span","Carried from "+from,"badge carry"));
  if(meta.childNodes.length)body.append(meta);
@@ -539,7 +552,7 @@ function item(t,allowCarry=true){
  body.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();edit(t)}};
  x.ariaLabel="Delete "+t.title;let armed=false,timer=null;
  x.onclick=async()=>{
-  if(!armed){armed=true;x.textContent="✕";x.classList.add("armed");say("Tap ✕ again to delete.");timer=setTimeout(()=>{armed=false;x.textContent="✕";x.classList.remove("armed")},3000);return}
+  if(!armed){armed=true;x.textContent="âœ•";x.classList.add("armed");say("Tap âœ• again to delete.");timer=setTimeout(()=>{armed=false;x.textContent="âœ•";x.classList.remove("armed")},3000);return}
   clearTimeout(timer);
   try{ok(await DB.from("tasks").delete().eq("id",t.id));say("Deleted.");await load()}
   catch(e){say(e.message,true)}
@@ -552,7 +565,7 @@ async function review(){
  reviewDay=key;
  let r={};
  try{r=ok(await DB.from("reflections").select().eq("day",key).maybeSingle())||{}}catch(e){say(e.message,true)}
- $("review").replaceChildren(el("h2","Today's reflection"),el("small",D[day??c.today][0]+" · "+key));
+ $("review").replaceChildren(el("h2","Today's reflection"),el("small",D[day??c.today][0]+" Â· "+key));
  [["well","What went well today?"],["improve","What needs to improve?"],["actions","Action steps?"],["notes","Notes / reminders"]].forEach(([k,q])=>{
   const l=el("label"),a=el("textarea");l.append(document.createTextNode(q),a);a.value=r[k]||"";
   a.onchange=async()=>{try{ok(await DB.from("reflections").upsert({day:key,[k]:a.value},{onConflict:"user_id,day"}));say("Reflection saved.")}catch(e){say(e.message,true)}};
@@ -592,6 +605,7 @@ const signOut=async()=>{
 };
 $("out").onclick=signOut;$("out-m").onclick=signOut;
 $("cancel").onclick=reset;
+$("hist-toggle").onclick=()=>{showDone=!showDone;render()};
 $("add").onsubmit=async e=>{
  e.preventDefault();if(saving)return;
  saving=true;$("save").disabled=true;
