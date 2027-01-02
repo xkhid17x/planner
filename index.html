@@ -55,6 +55,15 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 #days button{border:0;background:none;color:var(--mut);border-radius:10px;padding:.65rem .1rem;font:inherit;font-weight:600;min-height:48px;cursor:pointer}
 #days button .dot{display:block;width:5px;height:5px;border-radius:50%;background:var(--orange);margin:3px auto 0}
 #days button.on{background:var(--card);color:var(--teal);box-shadow:0 1px 5px #00000014}
+#plan-nav{display:flex;gap:.4rem;overflow-x:auto;padding:.25rem 0;scrollbar-width:none}
+#plan-nav::-webkit-scrollbar{display:none}
+#plan-nav button{width:auto;flex:none;min-height:40px;padding:.4rem .85rem;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:.85rem;font-weight:600;white-space:nowrap}
+#plan-nav button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+#plan-nav button:hover{background:var(--soft)}
+#plan-nav button.on:hover{background:var(--teal-d);color:#fff}
+#plan>.pane{min-width:0}
+#plan>.pane[hidden]{display:none!important}
+#plan>.pane>h3:first-child{margin-top:0}
 .hero{background:linear-gradient(135deg,var(--teal),var(--teal-d));color:#fff;border:0}
 .hero h2,.hero h3{color:#fff}
 .hero small,.hero p{color:#dcefea}
@@ -163,8 +172,8 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
  #sidebar #out:hover{background:var(--card);color:var(--ink)}
  .mobile-only{display:none}
  main{margin-left:15.5rem;padding:2rem 2.25rem 3.5rem}
- #plan{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}
- #days,#rhythm{grid-column:1/-1}
+ #plan{grid-template-columns:minmax(0,1fr);max-width:60rem;margin:0 auto;width:100%;align-items:start}
+ #days,#rhythm,#plan-nav{grid-column:1/-1}
  #toast{left:auto;right:1.5rem;bottom:1.5rem;max-width:23rem}
 }
 /* Preaching Notes */
@@ -283,9 +292,17 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
   <div id="plan" hidden>
    <nav id="days" aria-label="Days of the week"></nav>
    <section class="hero" id="rhythm"><h2 id="title"></h2><p id="focus"></p><div class="chips" id="agenda"></div></section>
-   <section>
-    <h3>Tasks</h3>
-    <ul id="list"></ul>
+   <nav id="plan-nav" aria-label="Planner sections">
+    <button type="button" class="on" data-pane="tasks">Tasks</button>
+    <button type="button" data-pane="add">Add / Edit</button>
+    <button type="button" data-pane="upcoming">Upcoming</button>
+    <button type="button" data-pane="history">History</button>
+    <button type="button" data-pane="review">Reflection</button>
+    <button type="button" data-pane="settings">Notifications</button>
+   </nav>
+   <section class="pane" id="pane-tasks"><h3>Tasks</h3><ul id="list"></ul></section>
+   <section class="pane" id="pane-add" hidden>
+    <h3>Add / Edit task</h3>
     <div id="add-slot"><form id="add">
      <label>Task<input id="task" required maxlength="120" placeholder="What needs to be done?"></label>
      <label>Note<textarea id="note" maxlength="1000" placeholder="Details, people, verses, links..."></textarea></label>
@@ -315,16 +332,16 @@ label input,label textarea,label select{color:var(--ink);font-weight:400}
      <label>Repeat<select id="rep"><option value="w">Every week</option><option value="o">One time</option></select></label>
      <div class="btns"><button class="p" id="save" type="submit">Add task</button><button type="button" id="cancel" hidden>Cancel</button></div>
     </form></div>
-    <h3 style="margin-top:1.25rem">Upcoming</h3><ul id="next"></ul>
-    <h3 style="margin-top:1.25rem">History</h3>
+   </section>
+   <section class="pane" id="pane-upcoming" hidden><h3>Upcoming</h3><ul id="next"></ul></section>
+   <section class="pane" id="pane-history" hidden>
+    <h3>History</h3>
     <small>Done tasks with your notes.</small>
     <div class="btns" style="margin:.6rem 0 .2rem"><button type="button" id="hist-toggle">Show done tasks</button></div>
     <ul id="done" hidden></ul>
    </section>
-   <div class="grid">
-    <section id="review"></section>
-    <section id="settings"><h3>Notifications</h3><small>Get a phone reminder even when the app is closed.</small><div class="btns"><button id="notify" class="p" type="button">Turn on notifications</button><button id="out-m" class="mobile-only" type="button">Sign out</button></div></section>
-   </div>
+   <section class="pane" id="pane-review" hidden><div id="review"></div></section>
+   <section class="pane" id="pane-settings" hidden><div id="settings"><h3>Notifications</h3><small>Get a phone reminder even when the app is closed.</small><div class="btns"><button id="notify" class="p" type="button">Turn on notifications</button><button id="out-m" class="mobile-only" type="button">Sign out</button></div></div></section>
   </div>
   <div id="notes" hidden></div>
   <div id="word" hidden></div>
@@ -430,6 +447,15 @@ const tab=async n=>{
 };
 $("t-home").onclick=()=>tab("home");$("t-plan").onclick=()=>tab("plan");$("t-notes").onclick=()=>tab("notes");$("t-word").onclick=()=>tab("word");
 
+// Planner sub-sections: one feature per card, chosen from #plan-nav.
+const planPanes=["tasks","add","upcoming","history","review","settings"];
+function planPane(n){
+ if(!planPanes.includes(n))n="tasks";
+ for(const k of planPanes)$("pane-"+k).hidden=k!=n;
+ for(const b of $("plan-nav").children)b.classList.toggle("on",b.dataset.pane===n);
+}
+$("plan-nav").onclick=e=>{const b=e.target.closest("button[data-pane]");if(b){planPane(b.dataset.pane);scrollTo(0,0)}};
+
 const isDone=(t,c)=>t.once_week?!!t.done_week:t.done_week==c.week;
 const onDay=(t,c,d)=>t.once_week?t.due==dateOf(c,d):t.day==d&&(!t.due||t.due<=dateOf(c,d));
 const late=(t,c)=>t.once_week?t.due<dateOf(c,c.today):t.day<c.today&&onDay(t,c,t.day);
@@ -497,7 +523,8 @@ $("quick-close").onclick=()=>$("quick-dialog").close();
 function edit(t){
  editing=t;$("task").value=t.title;$("note").value=t.note||"";$("date").value=t.once_week?t.due:dateOf(C,t.day);
  setTime((t.remind_at||"").slice(0,5));setPri(t.priority);$("rep").value=t.once_week?"o":"w";
- $("save").textContent="Save changes";$("cancel").hidden=false;$("task").focus();
+ $("save").textContent="Save changes";$("cancel").hidden=false;
+ planPane("add");$("task").focus();
 }
 let doneTarget=null,doneSaved=false;
 function openDone(t,box){
@@ -617,7 +644,7 @@ $("add").onsubmit=async e=>{
   rowData.due=!once&&editing&&!editing.once_week&&v==dateOf(c,editing.day)?editing.due:v;
   ok(await(editing?DB.from("tasks").update(rowData).eq("id",editing.id):DB.from("tasks").insert(rowData)));
   reset();say("Saved.");await load();
-  if($("quick-dialog").open)$("quick-dialog").close();
+  if($("quick-dialog").open)$("quick-dialog").close();else planPane("tasks");
  }catch(err){say(err.message,true)}
  finally{saving=false;$("save").disabled=false}
 };
