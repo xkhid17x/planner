@@ -2,7 +2,7 @@
  const ok=r=>{if(r&&r.error)throw r.error;return r?r.data:null};
  let goals=[], year=(new Date()).getFullYear(), editing=null, saving=false;
  const quarterOf=d=>{const m=(d instanceof Date?d:new Date(String(d||'')+'T00:00:00')).getMonth(); return Math.floor(m/3)+1;};
- const quarterLabel=q=>({1:'Q1 (Jan?Mar)',2:'Q2 (Apr?Jun)',3:'Q3 (Jul?Sep)',4:'Q4 (Oct?Dec)'}[q]||('Q'+q));
+ const quarterLabel=q=>({1:'Q1 (Jan\u2013Mar)',2:'Q2 (Apr\u2013Jun)',3:'Q3 (Jul\u2013Sep)',4:'Q4 (Oct\u2013Dec)'}[q]||('Q'+q));
  const esc=s=>String(s||'');
 
  function build(){
@@ -12,9 +12,9 @@
   const left=el('div');
   left.append(el('h2','Goals'), el('small','Yearly goals, grouped by quarter.'));
   const yr=el('div','','g-year');
-  const prev=el('button','?'); prev.type='button'; prev.id='g-prev'; prev.title='Previous year'; prev.setAttribute('aria-label','Previous year');
+  const prev=el('button','\u2039'); prev.type='button'; prev.id='g-prev'; prev.title='Previous year'; prev.setAttribute('aria-label','Previous year');
   const label=el('b',String(year),''); label.id='g-year';
-  const next=el('button','?'); next.type='button'; next.id='g-next'; next.title='Next year'; next.setAttribute('aria-label','Next year');
+  const next=el('button','\u203A'); next.type='button'; next.id='g-next'; next.title='Next year'; next.setAttribute('aria-label','Next year');
   yr.append(prev,label,next);
   head.append(left,yr);
 
@@ -107,10 +107,10 @@
   body.tabIndex=0; body.title='Tap to edit';
   body.onclick=()=>edit(g); body.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();edit(g);}};
 
-  const del=el('button','?','del'); del.type='button'; del.setAttribute('aria-label','Delete goal');
+  const del=el('button','\u2715','del'); del.type='button'; del.setAttribute('aria-label','Delete goal');
   let armed=false,timer=null;
   del.onclick=async()=>{
-    if(!armed){ armed=true; del.classList.add('armed'); say('Tap ? again to delete.'); timer=setTimeout(()=>{armed=false;del.classList.remove('armed');},3000); return; }
+    if(!armed){ armed=true; del.classList.add('armed'); say('Tap \u2715 again to delete.'); timer=setTimeout(()=>{armed=false;del.classList.remove('armed');},3000); return; }
     clearTimeout(timer);
     try{ ok(await DB.from('goals').delete().eq('id',g.id)); goals=goals.filter(x=>x.id!==g.id); if(editing&&editing.id===g.id) reset(); say('Goal deleted.'); render(); }
     catch(e){ say(e.message,true); }

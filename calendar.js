@@ -350,9 +350,9 @@
   const head=el('div','','n-head');
   const left=el('div'); left.append(el('h3','Yearly calendar plan'), el('small','Imported Google Calendar events for the year.'));
   const yr=el('div','','g-year');
-  const prev=el('button','?'); prev.type='button'; prev.id='cal-prev'; prev.setAttribute('aria-label','Previous year');
+  const prev=el('button','\u2039'); prev.type='button'; prev.id='cal-prev'; prev.setAttribute('aria-label','Previous year');
   const label=el('b',String(year)); label.id='cal-year';
-  const next=el('button','?'); next.type='button'; next.id='cal-next'; next.setAttribute('aria-label','Next year');
+  const next=el('button','\u203A'); next.type='button'; next.id='cal-next'; next.setAttribute('aria-label','Next year');
   yr.append(prev,label,next);
   head.append(left,yr);
   const grid=el('div','','cal-grid'); grid.id='cal-grid';
@@ -417,7 +417,7 @@
   try{
     const s=new Date(ev.start_at); const e=ev.end_at?new Date(ev.end_at):null;
     const opts={hour:'numeric',minute:'2-digit'};
-    return e ? s.toLocaleTimeString([],opts)+' ? '+e.toLocaleTimeString([],opts) : s.toLocaleTimeString([],opts);
+    return e ? s.toLocaleTimeString([],opts)+' \u2013 '+e.toLocaleTimeString([],opts) : s.toLocaleTimeString([],opts);
   }catch(_){ return ''; }
  }
 
